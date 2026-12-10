@@ -1,5 +1,18 @@
 package logisticspipes.pipes;
 
+import com.cleanroommc.modularui.api.drawable.IKey;
+import com.cleanroommc.modularui.factory.PosGuiData;
+import com.cleanroommc.modularui.network.NetworkUtils;
+import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.utils.Alignment;
+import com.cleanroommc.modularui.value.sync.FluidSlotSyncHandler;
+import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.TextWidget;
+import com.cleanroommc.modularui.widgets.layout.Flow;
+import com.cleanroommc.modularui.widgets.slot.FluidSlot;
+import logisticspipes.api.IMUICompatiblePipe;
+import logisticspipes.compat.ModularUIHelper;
+import logisticspipes.migration.LegacyHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NBTTagCompound;
@@ -21,9 +34,10 @@ import logisticspipes.utils.PlayerCollectionList;
 import logisticspipes.utils.item.ItemIdentifierInventory;
 import logisticspipes.utils.tuples.Pair;
 
-public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink {
+public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink, IMUICompatiblePipe {
 
-    public ItemIdentifierInventory filterInv = new ItemIdentifierInventory(1, "Dummy", 1, true);
+    private final FluidTank phantomTank = new FluidTank(1);
+
     private final PlayerCollectionList guiOpenedBy = new PlayerCollectionList();
 
     public PipeFluidBasic(Item item) {
@@ -41,8 +55,9 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink {
     }
 
     @Override
-    public void onWrenchClicked(EntityPlayer entityplayer) {
-        entityplayer.openGui(LogisticsPipes.instance, GuiIDs.GUI_Fluid_Basic_ID, getWorld(), getX(), getY(), getZ());
+    public void onWrenchClicked(EntityPlayer player) {
+        // entityplayer.openGui(LogisticsPipes.instance, GuiIDs.GUI_Fluid_Basic_ID, getWorld(), getX(), getY(), getZ());
+        openGui(player, this);
     }
 
     @Override
@@ -52,10 +67,11 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink {
         }
 
         FluidIdentifier ident = FluidIdentifier.get(stack);
-        if (filterInv.getStackInSlot(0) == null) {
+
+        if (phantomTank.getFluid() == null) {
             return 0;
         }
-        if (!ident.equals(FluidIdentifier.get(filterInv.getIDStackInSlot(0).getItem()))) {
+        if (!ident.equals(FluidIdentifier.get(phantomTank.getFluid()))) {
             return 0;
         }
 
@@ -96,15 +112,21 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink {
     }
 
     @Override
-    public void writeToNBT(NBTTagCompound nbttagcompound) {
-        super.writeToNBT(nbttagcompound);
-        filterInv.writeToNBT(nbttagcompound);
+    public void writeToNBT(NBTTagCompound compound) {
+        super.writeToNBT(compound);
+
+        if (compound.hasKey("items")) {
+            LegacyHelper.readItemIdentifierInventoryAndConvertToTank(phantomTank, compound, "");
+        } else {
+            phantomTank.readFromNBT(compound.getCompoundTag("tank"));
+        }
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbttagcompound) {
-        super.readFromNBT(nbttagcompound);
-        filterInv.readFromNBT(nbttagcompound);
+    public void readFromNBT(NBTTagCompound compound) {
+        super.readFromNBT(compound);
+
+        compound.setTag("tank", phantomTank.writeToNBT(new NBTTagCompound()));
     }
 
     @Override
@@ -123,5 +145,54 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink {
     @Override
     public boolean canReceiveFluid() {
         return false;
+    }
+
+    @Override
+    public String getId() {
+        return "fluid_basic";
+    }
+
+    @Override
+    public int getGuiWidth() {
+        return 180;
+    }
+
+    @Override
+    public int getGuiHeight() {
+        return 130;
+    }
+
+    @Override
+    public void addUIWidgets(ModularPanel panel, PosGuiData data, PanelSyncManager syncManager) {
+        syncManager.addOpenListener(player -> {
+            if (NetworkUtils.isClient(player)) guiOpenedByPlayer(player);
+        });
+        syncManager.addCloseListener(player -> {
+            if (NetworkUtils.isClient(player)) guiClosedByPlayer(player);
+        });
+
+        panel.background(ModularUIHelper.BACKGROUND_TEXTURE).bindPlayerInventory().child(
+            Flow.column().widthRel(1.0F).top(10).coverChildrenHeight()
+                .child(
+                    Flow.row().mainAxisAlignment(Alignment.MainAxis.CENTER)
+                        .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                        .coverChildrenHeight()
+                        .child(
+                            new FluidSlot()
+                                .syncHandler(new FluidSlotSyncHandler(phantomTank).phantom(true).controlsAmount(false))
+                                .size(16, 16)
+                        )
+                        .child(
+                            IKey.dynamic(() -> {
+                                    FluidStack fluid = phantomTank.getFluid();
+                                    return fluid == null ? IKey.lang("gui.fluidbasic.Empty").get()
+                                        : fluid.getLocalizedName();
+                                })
+                                .asWidget()
+                                .marginLeft(6) // 保持间距
+                                .color(0x404040)
+                        )
+                )
+        );
     }
 }
