@@ -1,17 +1,5 @@
 package logisticspipes.pipes;
 
-import com.cleanroommc.modularui.api.drawable.IKey;
-import com.cleanroommc.modularui.factory.PosGuiData;
-import com.cleanroommc.modularui.network.NetworkUtils;
-import com.cleanroommc.modularui.screen.ModularPanel;
-import com.cleanroommc.modularui.utils.Alignment;
-import com.cleanroommc.modularui.value.sync.FluidSlotSyncHandler;
-import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.widgets.layout.Flow;
-import com.cleanroommc.modularui.widgets.slot.FluidSlot;
-import logisticspipes.api.IMUICompatiblePipe;
-import logisticspipes.compat.ModularUIHelper;
-import logisticspipes.migration.LegacyHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NBTTagCompound;
@@ -21,7 +9,20 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.IFluidHandler;
 
+import com.cleanroommc.modularui.api.drawable.IKey;
+import com.cleanroommc.modularui.factory.PosGuiData;
+import com.cleanroommc.modularui.network.NetworkUtils;
+import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.utils.Alignment;
+import com.cleanroommc.modularui.value.sync.FluidSlotSyncHandler;
+import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.layout.Flow;
+import com.cleanroommc.modularui.widgets.slot.FluidSlot;
+
+import logisticspipes.api.IMUICompatiblePipe;
+import logisticspipes.compat.ModularUIHelper;
 import logisticspipes.interfaces.routing.IFluidSink;
+import logisticspipes.migration.LegacyHelper;
 import logisticspipes.pipes.basic.fluid.FluidRoutedPipe;
 import logisticspipes.textures.Textures;
 import logisticspipes.textures.Textures.TextureType;
@@ -111,18 +112,18 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink, IMUIC
     public void writeToNBT(NBTTagCompound compound) {
         super.writeToNBT(compound);
 
-        if (compound.hasKey("items")) {
-            LegacyHelper.readItemIdentifierInventoryAndConvertToTank(phantomTank, compound, "");
-        } else {
-            phantomTank.readFromNBT(compound.getCompoundTag("tank"));
-        }
+        compound.setTag("tank", phantomTank.writeToNBT(new NBTTagCompound()));
     }
 
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
 
-        compound.setTag("tank", phantomTank.writeToNBT(new NBTTagCompound()));
+        if (compound.hasKey("items")) {
+            LegacyHelper.readItemIdentifierInventoryAndConvertToTank(phantomTank, compound, "");
+        } else {
+            phantomTank.readFromNBT(compound.getCompoundTag("tank"));
+        }
     }
 
     @Override
@@ -160,35 +161,26 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink, IMUIC
 
     @Override
     public void addUIWidgets(ModularPanel panel, PosGuiData data, PanelSyncManager syncManager) {
-        syncManager.addOpenListener(player -> {
-            if (NetworkUtils.isClient(player)) guiOpenedByPlayer(player);
-        });
-        syncManager.addCloseListener(player -> {
-            if (NetworkUtils.isClient(player)) guiClosedByPlayer(player);
-        });
+        syncManager.addOpenListener(player -> { if (NetworkUtils.isClient(player)) guiOpenedByPlayer(player); });
+        syncManager.addCloseListener(player -> { if (NetworkUtils.isClient(player)) guiClosedByPlayer(player); });
 
-        panel.background(ModularUIHelper.BACKGROUND_TEXTURE).bindPlayerInventory().child(
-            Flow.column().widthRel(1.0F).top(10).coverChildrenHeight()
+        panel.background(ModularUIHelper.BACKGROUND_TEXTURE).bindPlayerInventory()
                 .child(
-                    Flow.row().mainAxisAlignment(Alignment.MainAxis.CENTER)
-                        .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-                        .coverChildrenHeight()
-                        .child(
-                            new FluidSlot()
-                                .syncHandler(new FluidSlotSyncHandler(phantomTank).phantom(true).controlsAmount(false))
-                                .size(16, 16)
-                        )
-                        .child(
-                            IKey.dynamic(() -> {
-                                    FluidStack fluid = phantomTank.getFluid();
-                                    return fluid == null ? IKey.lang("gui.fluidbasic.Empty").get()
-                                        : fluid.getLocalizedName();
-                                })
-                                .asWidget()
-                                .marginLeft(6) // 保持间距
-                                .color(0x404040)
-                        )
-                )
-        );
+                        Flow.column().widthRel(1.0F).top(10).coverChildrenHeight()
+                                .child(
+                                        Flow.row().mainAxisAlignment(Alignment.MainAxis.CENTER)
+                                                .crossAxisAlignment(Alignment.CrossAxis.CENTER).coverChildrenHeight()
+                                                .child(
+                                                        new FluidSlot()
+                                                                .syncHandler(
+                                                                        new FluidSlotSyncHandler(phantomTank)
+                                                                                .phantom(true).controlsAmount(false))
+                                                                .size(16, 16))
+                                                .child(IKey.dynamic(() -> {
+                                                    FluidStack fluid = phantomTank.getFluid();
+                                                    return fluid == null ? IKey.lang("gui.fluidbasic.Empty").get()
+                                                            : fluid.getLocalizedName();
+                                                }).asWidget().marginLeft(6) // 保持间距
+                                                        .color(0x404040))));
     }
 }
