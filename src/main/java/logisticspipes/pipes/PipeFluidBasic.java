@@ -161,8 +161,8 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink, IMUIC
 
     @Override
     public void addUIWidgets(ModularPanel panel, PosGuiData data, PanelSyncManager syncManager) {
-        syncManager.addOpenListener(player -> { if (NetworkUtils.isClient(player)) guiOpenedByPlayer(player); });
-        syncManager.addCloseListener(player -> { if (NetworkUtils.isClient(player)) guiClosedByPlayer(player); });
+        syncManager.addOpenListener(player -> { if (!NetworkUtils.isClient(player)) guiOpenedByPlayer(player); });
+        syncManager.addCloseListener(player -> { if (!NetworkUtils.isClient(player)) guiClosedByPlayer(player); });
 
         panel.background(ModularUIHelper.BACKGROUND_TEXTURE).bindPlayerInventory()
                 .child(
