@@ -53,7 +53,6 @@ public class PipeFluidBasic extends FluidRoutedPipe implements IFluidSink, IMUIC
 
     @Override
     public void onWrenchClicked(EntityPlayer player) {
-        // entityplayer.openGui(LogisticsPipes.instance, GuiIDs.GUI_Fluid_Basic_ID, getWorld(), getX(), getY(), getZ());
         openGui(player, this);
     }
 
