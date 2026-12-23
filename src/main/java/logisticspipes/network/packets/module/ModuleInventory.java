@@ -3,12 +3,13 @@ package logisticspipes.network.packets.module;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.interfaces.IModuleInventoryReceive;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.InventoryModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class ModuleInventory extends InventoryModuleCoordinatesPacket {
+public class ModuleInventory extends InventoryModuleCoordinatesPacket implements ClientboundPacket {
 
     public ModuleInventory(int id) {
         super(id);

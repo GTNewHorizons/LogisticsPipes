@@ -8,6 +8,7 @@ import net.minecraft.tileentity.TileEntity;
 import logisticspipes.blocks.crafting.LogisticsCraftingTableTileEntity;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.PipeBlockRequestTable;
@@ -18,7 +19,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class CraftingSetType extends CoordinatesPacket {
+public class CraftingSetType extends CoordinatesPacket implements ClientboundPacket {
 
     public CraftingSetType(int id) {
         super(id);

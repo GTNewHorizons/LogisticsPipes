@@ -3,10 +3,11 @@ package logisticspipes.network.packets.pipe;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.modules.ModuleCrafter;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.Integer2ModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class FluidCraftingAdvancedSatelliteId extends Integer2ModuleCoordinatesPacket {
+public class FluidCraftingAdvancedSatelliteId extends Integer2ModuleCoordinatesPacket implements ClientboundPacket {
 
     public FluidCraftingAdvancedSatelliteId(int id) {
         super(id);

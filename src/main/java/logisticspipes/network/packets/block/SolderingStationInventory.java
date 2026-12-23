@@ -4,10 +4,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
 import logisticspipes.blocks.LogisticsSolderingTileEntity;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.InventoryModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class SolderingStationInventory extends InventoryModuleCoordinatesPacket {
+public class SolderingStationInventory extends InventoryModuleCoordinatesPacket implements ClientboundPacket {
 
     public SolderingStationInventory(int id) {
         super(id);

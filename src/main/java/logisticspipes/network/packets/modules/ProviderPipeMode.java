@@ -2,12 +2,13 @@ package logisticspipes.network.packets.modules;
 
 import net.minecraft.entity.player.EntityPlayer;
 
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.PipeItemsProviderLogistics;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 
-public class ProviderPipeMode extends IntegerCoordinatesPacket {
+public class ProviderPipeMode extends IntegerCoordinatesPacket implements ClientboundPacket {
 
     public ProviderPipeMode(int id) {
         super(id);

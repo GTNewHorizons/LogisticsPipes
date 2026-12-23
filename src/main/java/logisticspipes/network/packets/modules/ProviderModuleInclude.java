@@ -4,9 +4,10 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.modules.ModuleProvider;
 import logisticspipes.network.abstractpackets.BooleanModuleCoordinatesPacket;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class ProviderModuleInclude extends BooleanModuleCoordinatesPacket {
+public class ProviderModuleInclude extends BooleanModuleCoordinatesPacket implements ClientboundPacket {
 
     public ProviderModuleInclude(int id) {
         super(id);

@@ -3,10 +3,11 @@ package logisticspipes.network.packets.cpipe;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.modules.ModuleCrafter;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.Integer2ModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class CraftingAdvancedSatelliteId extends Integer2ModuleCoordinatesPacket {
+public class CraftingAdvancedSatelliteId extends Integer2ModuleCoordinatesPacket implements ClientboundPacket {
 
     public CraftingAdvancedSatelliteId(int id) {
         super(id);

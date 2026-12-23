@@ -3,10 +3,11 @@ package logisticspipes.network.packets.block;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.blocks.LogisticsSolderingTileEntity;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class SolderingStationHeat extends IntegerCoordinatesPacket {
+public class SolderingStationHeat extends IntegerCoordinatesPacket implements ClientboundPacket {
 
     public SolderingStationHeat(int id) {
         super(id);

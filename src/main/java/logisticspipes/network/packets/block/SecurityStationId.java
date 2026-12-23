@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import logisticspipes.blocks.LogisticsSecurityTileEntity;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import lombok.Getter;
@@ -15,7 +16,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class SecurityStationId extends CoordinatesPacket {
+public class SecurityStationId extends CoordinatesPacket implements ClientboundPacket {
 
     @Getter
     @Setter
