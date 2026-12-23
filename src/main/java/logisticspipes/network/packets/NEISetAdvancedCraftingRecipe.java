@@ -69,17 +69,17 @@ public class NEISetAdvancedCraftingRecipe extends ModuleCoordinatesPacket {
     @Override
     public void readData(LPDataInputStream data) throws IOException {
         super.readData(data);
-        int inputSize = data.readInt();
+        int inputSize = data.readLength();
         inputs = new ArrayList<>(inputSize);
         for (int i = 0; i < inputSize; i++) {
             inputs.add(data.readItemStack());
         }
-        int outputSize = data.readInt();
+        int outputSize = data.readLength();
         outputs = new ArrayList<>(outputSize);
         for (int i = 0; i < outputSize; i++) {
             outputs.add(data.readItemStack());
         }
-        int fluidSize = data.readInt();
+        int fluidSize = data.readLength();
         fluidInputs = new ArrayList<>(fluidSize);
         for (int i = 0; i < fluidSize; i++) {
             fluidInputs.add(data.readFluidStack());

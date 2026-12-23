@@ -11,6 +11,7 @@ import logisticspipes.pipes.PipeBlockRequestTable;
 import logisticspipes.pipes.PipeItemsRequestLogisticsMk2;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.proxy.MainProxy;
+import logisticspipes.utils.PlayerAccess;
 
 public class DiskRequestConectPacket extends CoordinatesPacket {
 
@@ -26,7 +27,7 @@ public class DiskRequestConectPacket extends CoordinatesPacket {
     @Override
     public void processPacket(EntityPlayer player) {
         final LogisticsTileGenericPipe pipe = this.getPipe(player.worldObj);
-        if (pipe == null) {
+        if (!PlayerAccess.canOrder(player, pipe)) {
             return;
         }
         if (pipe.pipe instanceof PipeItemsRequestLogisticsMk2) {

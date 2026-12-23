@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.recipes.CraftingDependency;
@@ -15,7 +16,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class CraftingPermissionPacket extends ModernPacket {
+public class CraftingPermissionPacket extends ModernPacket implements ClientboundPacket {
 
     @Getter
     @Setter

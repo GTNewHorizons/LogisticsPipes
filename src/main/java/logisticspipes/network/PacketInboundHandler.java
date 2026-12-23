@@ -16,9 +16,6 @@ public class PacketInboundHandler extends SimpleChannelInboundHandler<InboundMod
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, InboundModernPacketWrapper msg) {
-        if (!PacketHandler.isValidDirection(msg.packet, msg.player)) {
-            return;
-        }
         try {
             msg.packet.processPacket(msg.player);
             if (LPConstants.DEBUG) {

@@ -38,6 +38,7 @@ import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.proxy.interfaces.IProxy;
+import logisticspipes.utils.PlayerAccess;
 import logisticspipes.utils.item.ItemIdentifier;
 
 public class ServerProxy implements IProxy {
@@ -156,7 +157,7 @@ public class ServerProxy implements IProxy {
                 category = "itemNames." + Item.getIdFromItem(item.item) + "." + item.itemDamage;
             }
         }
-        setNameForCategory(category, item, name);
+        setNameForCategory(category, item, name.replaceAll("\\p{Cntrl}", ""));
     }
 
     @Override
@@ -209,7 +210,8 @@ public class ServerProxy implements IProxy {
 
     @Override
     public LogisticsTileGenericPipe getPipeInDimensionAt(int dimension, int x, int y, int z, EntityPlayer player) {
-        return ServerProxy.getPipe(DimensionManager.getWorld(dimension), x, y, z);
+        LogisticsTileGenericPipe pipe = ServerProxy.getPipe(DimensionManager.getWorld(dimension), x, y, z);
+        return PlayerAccess.canOrder(player, pipe) ? pipe : null;
     }
 
     // BuildCraft method
