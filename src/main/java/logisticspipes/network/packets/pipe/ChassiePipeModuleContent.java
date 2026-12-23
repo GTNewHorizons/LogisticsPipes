@@ -2,12 +2,13 @@ package logisticspipes.network.packets.pipe;
 
 import net.minecraft.entity.player.EntityPlayer;
 
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.InventoryModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.PipeLogisticsChassi;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 
-public class ChassiePipeModuleContent extends InventoryModuleCoordinatesPacket {
+public class ChassiePipeModuleContent extends InventoryModuleCoordinatesPacket implements ClientboundPacket {
 
     public ChassiePipeModuleContent(int id) {
         super(id);

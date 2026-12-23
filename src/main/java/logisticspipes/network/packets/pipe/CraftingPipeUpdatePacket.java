@@ -8,6 +8,7 @@ import logisticspipes.items.ItemUpgrade;
 import logisticspipes.modules.ModuleCrafter;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.abstractpackets.ModuleCoordinatesPacket;
 import lombok.Getter;
@@ -15,7 +16,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class CraftingPipeUpdatePacket extends ModuleCoordinatesPacket {
+public class CraftingPipeUpdatePacket extends ModuleCoordinatesPacket implements ClientboundPacket {
 
     @Getter
     @Setter
