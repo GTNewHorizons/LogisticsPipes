@@ -15,6 +15,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -188,6 +189,9 @@ public class LogisticsTileGenericPipe extends TileEntity
 
     @Override
     public void updateEntity() {
+        if (chunk != null && !chunk.isChunkLoaded) {
+            return;
+        }
         Info debug = StackTraceUtil.DUMMY_INFO;
         if (LPConstants.DEBUG) {
             Info superDebug = StackTraceUtil.addSuperTraceInformation("Time: " + getWorld().getWorldTime());
@@ -711,6 +715,8 @@ public class LogisticsTileGenericPipe extends TileEntity
 
     @Getter
     private boolean initialized = false;
+    /** The chunk that holds this pipe, server side only. */
+    private Chunk chunk;
 
     public boolean[] pipeConnectionsBuffer = new boolean[6];
     public boolean[] pipeBCConnectionsBuffer = new boolean[6];
@@ -744,6 +750,7 @@ public class LogisticsTileGenericPipe extends TileEntity
 
     public void initialize(CoreUnroutedPipe pipe) {
         blockType = getBlockType();
+        chunk = worldObj.getChunkFromBlockCoords(xCoord, zCoord);
 
         if (pipe == null) {
             LogisticsPipes.log

@@ -45,6 +45,7 @@ import logisticspipes.network.packets.hud.HUDStopModuleWatchingPacket;
 import logisticspipes.network.packets.module.ModuleInventory;
 import logisticspipes.network.packets.modules.ExtractorModuleMode;
 import logisticspipes.pipefxhandlers.Particles;
+import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.CoreRoutedPipe.ItemSendMode;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
@@ -326,6 +327,10 @@ public class ModuleProvider extends LogisticsSneakyDirectionModule implements IL
         ItemIdentifier item = stack.getItem();
         IInventoryUtil inv = _service.getPointedInventory(_extractionMode, true);
         if (inv == null) {
+            // keep the orders while the inventory is just not available
+            if (((CoreRoutedPipe) _service).isConnectionUnavailable(_service.inventoryOrientation())) {
+                return -1;
+            }
             _service.getItemOrderManager().sendFailed();
             return 0;
         }

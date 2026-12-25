@@ -2,6 +2,7 @@ package logisticspipes.modules;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -1365,7 +1366,8 @@ public class ModuleCrafter extends LogisticsGuiModule implements ICraftItems, IH
         List<AdjacentTile> crafters = locateCrafters();
         if (crafters.size() < 1) {
             // keep the orders while a crafter may just not be available
-            if (getWorld().doChunksNearChunkExist(getX(), getY(), getZ(), 1)
+            if (Arrays.stream(ForgeDirection.VALID_DIRECTIONS)
+                    .noneMatch(((CoreRoutedPipe) _service)::isConnectionUnavailable)
                     && _service.getItemOrderManager().hasOrders(ResourceType.CRAFTING, ResourceType.EXTRA)) {
                 _service.getItemOrderManager().sendFailed();
             }
