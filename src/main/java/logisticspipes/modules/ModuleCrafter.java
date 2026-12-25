@@ -3,7 +3,6 @@ package logisticspipes.modules;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -1365,7 +1364,9 @@ public class ModuleCrafter extends LogisticsGuiModule implements ICraftItems, IH
 
         List<AdjacentTile> crafters = locateCrafters();
         if (crafters.size() < 1) {
-            if (_service.getItemOrderManager().hasOrders(ResourceType.CRAFTING, ResourceType.EXTRA)) {
+            // keep the orders while a crafter may just not be available
+            if (getWorld().doChunksNearChunkExist(getX(), getY(), getZ(), 1)
+                    && _service.getItemOrderManager().hasOrders(ResourceType.CRAFTING, ResourceType.EXTRA)) {
                 _service.getItemOrderManager().sendFailed();
             }
             return;
@@ -1676,31 +1677,10 @@ public class ModuleCrafter extends LogisticsGuiModule implements ICraftItems, IH
         return 1;
     }
 
-    private List<AdjacentTile> _cachedCrafters = null;
-
     public List<AdjacentTile> locateCrafters() {
-        if (_cachedCrafters == null) {
-            WorldUtil worldUtil = new WorldUtil(getWorld(), getX(), getY(), getZ());
-            LinkedList<AdjacentTile> crafters = new LinkedList<>();
-            for (AdjacentTile tile : worldUtil.getAdjacentTileEntities(true)) {
-                if (!(tile.tile instanceof IInventory)) {
-                    continue;
-                }
-                crafters.add(tile);
-            }
-            _cachedCrafters = crafters;
-        }
-
-        return _cachedCrafters;
-    }
-
-    public void clearCraftersCache() {
-        _cachedCrafters = null;
-    }
-
-    @Override
-    public void clearCache() {
-        clearCraftersCache();
+        List<AdjacentTile> crafters = ((CoreRoutedPipe) _service).getAvailableConnectedEntities();
+        crafters.removeIf(crafter -> !(crafter.tile instanceof IInventory));
+        return crafters;
     }
 
     public void importCleanup() {

@@ -2,6 +2,7 @@ package logisticspipes.utils;
 
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -38,12 +39,17 @@ public class InventoryHelper {
                 lower = chest.adjacentChestZPos;
             }
 
-            if (lower != null && upper != null) {
+            if (lower != null && upper != null && isInWorld(chest == upper ? lower : upper)) {
                 return new InventoryLargeChestLogistics("", upper, lower);
             }
             return inv;
         }
         return inv;
+    }
+
+    private static boolean isInWorld(TileEntity tile) {
+        return tile.getWorldObj().blockExists(tile.xCoord, tile.yCoord, tile.zCoord)
+                && tile.getWorldObj().getTileEntity(tile.xCoord, tile.yCoord, tile.zCoord) == tile;
     }
 
     // BC getTransactorFor using our getInventory
