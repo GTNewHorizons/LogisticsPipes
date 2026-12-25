@@ -8,7 +8,6 @@ import net.minecraft.world.World;
 import cpw.mods.fml.common.network.IGuiHandler;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.gui.GuiFirewall;
-import logisticspipes.gui.GuiFluidBasic;
 import logisticspipes.gui.GuiFluidSupplierPipe;
 import logisticspipes.gui.GuiFreqCardContent;
 import logisticspipes.gui.GuiInvSysConnector;
@@ -24,7 +23,6 @@ import logisticspipes.items.LogisticsItemCard;
 import logisticspipes.network.packets.pipe.FluidSupplierMode;
 import logisticspipes.network.packets.pipe.InvSysConResistance;
 import logisticspipes.pipes.PipeBlockRequestTable;
-import logisticspipes.pipes.PipeFluidBasic;
 import logisticspipes.pipes.PipeFluidRequestLogistics;
 import logisticspipes.pipes.PipeFluidSatellite;
 import logisticspipes.pipes.PipeItemsFirewall;
@@ -200,26 +198,6 @@ public class GuiHandler implements IGuiHandler {
                     dummy.addRestrictedArmorForPlayerInventory(10, 60);
                     return dummy;
 
-                case GuiIDs.GUI_Fluid_Basic_ID:
-                    if (pipe == null || !((pipe.pipe instanceof PipeFluidBasic))) {
-                        return null;
-                    }
-                    dummy = new DummyContainer(player, ((PipeFluidBasic) pipe.pipe).filterInv, new IGuiOpenControler() {
-
-                        @Override
-                        public void guiOpenedByPlayer(EntityPlayer player) {
-                            ((PipeFluidBasic) fpipe.pipe).guiOpenedByPlayer(player);
-                        }
-
-                        @Override
-                        public void guiClosedByPlayer(EntityPlayer player) {
-                            ((PipeFluidBasic) fpipe.pipe).guiClosedByPlayer(player);
-                        }
-                    });
-                    dummy.addFluidSlot(0, ((PipeFluidBasic) pipe.pipe).filterInv, 28, 15);
-                    dummy.addNormalSlotsForPlayerInventory(10, 45);
-                    return dummy;
-
                 case GuiIDs.GUI_FIREWALL:
                     if (pipe == null || !((pipe.pipe instanceof PipeItemsFirewall))) {
                         return null;
@@ -350,12 +328,6 @@ public class GuiHandler implements IGuiHandler {
 
                 case GuiIDs.GUI_HUD_Settings:
                     return new GuiHUDSettings(player, x);
-
-                case GuiIDs.GUI_Fluid_Basic_ID:
-                    if (pipe == null || !((pipe.pipe instanceof PipeFluidBasic))) {
-                        return null;
-                    }
-                    return new GuiFluidBasic(player, ((PipeFluidBasic) pipe.pipe).filterInv);
 
                 case GuiIDs.GUI_FIREWALL:
                     if (pipe == null || !((pipe.pipe instanceof PipeItemsFirewall))) {
