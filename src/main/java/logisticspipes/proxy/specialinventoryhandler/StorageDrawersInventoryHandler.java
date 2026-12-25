@@ -369,7 +369,9 @@ public class StorageDrawersInventoryHandler extends SpecialInventoryHandler {
                     }
 
                     if (drawer instanceof IVoidable && ((IVoidable) drawer).isVoid()) {
-                        return stack;
+                        st.stackSize += stack.stackSize;
+                        stack.stackSize = 0;
+                        return st;
                     }
 
                     stack.stackSize -= avail;
@@ -419,7 +421,9 @@ public class StorageDrawersInventoryHandler extends SpecialInventoryHandler {
                     }
 
                     if (drawer instanceof IVoidable && ((IVoidable) drawer).isVoid()) {
-                        return stack;
+                        st.stackSize += stack.stackSize;
+                        stack.stackSize = 0;
+                        return st;
                     }
 
                     stack.stackSize -= avail;
