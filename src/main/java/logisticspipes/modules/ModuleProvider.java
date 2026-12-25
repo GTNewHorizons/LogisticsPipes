@@ -328,7 +328,7 @@ public class ModuleProvider extends LogisticsSneakyDirectionModule implements IL
         IInventoryUtil inv = _service.getPointedInventory(_extractionMode, true);
         if (inv == null) {
             // keep the orders while the inventory is just not available
-            if (((CoreRoutedPipe) _service).isConnectionUnavailable(_service.inventoryOrientation())) {
+            if (((CoreRoutedPipe) _service).container.isConnectionUnavailable(_service.inventoryOrientation())) {
                 return -1;
             }
             _service.getItemOrderManager().sendFailed();

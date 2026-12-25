@@ -1023,14 +1023,6 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
         return adjacent;
     }
 
-    /**
-     * @return whether something is connected on this side, but currently not available
-     */
-    public boolean isConnectionUnavailable(ForgeDirection dir) {
-        return !getWorld().blockExists(getX() + dir.offsetX, getY(), getZ() + dir.offsetZ)
-                && container.isPipeConnected(dir);
-    }
-
     @Override
     public int getRandomInt(int maxSize) {
         return getWorld().rand.nextInt(maxSize);

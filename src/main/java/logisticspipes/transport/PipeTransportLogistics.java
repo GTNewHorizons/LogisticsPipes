@@ -714,6 +714,11 @@ public class PipeTransportLogistics {
                     continue;
                 }
                 TileEntity tile = container.getTile(item.output);
+                if (MainProxy.isServer(container.getWorldObj()) && !isReadyForItems(tile, item.output)) {
+                    // wait at the end of the pipe
+                    item.setPosition(1.0F);
+                    continue;
+                }
                 if (items.scheduleRemoval(item)) {
                     if (MainProxy.isServer(container.getWorldObj())) {
                         handleTileReachedServer((LPTravelingItemServer) item, tile, item.output);
@@ -725,6 +730,15 @@ public class PipeTransportLogistics {
         }
         items.removeScheduledItems();
         items.addScheduledItems();
+    }
+
+    private boolean isReadyForItems(TileEntity tile, ForgeDirection dir) {
+        if (tile == null) {
+            return !container.isConnectionUnavailable(dir);
+        }
+        IPipeInformationProvider information = SimpleServiceLocator.pipeInformationManager
+                .getInformationProviderFor(tile);
+        return information == null || information.isReadyForItems();
     }
 
     private boolean passToNextPipe(LPTravelingItem item, TileEntity tile) {

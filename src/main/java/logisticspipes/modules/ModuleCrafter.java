@@ -1367,7 +1367,7 @@ public class ModuleCrafter extends LogisticsGuiModule implements ICraftItems, IH
         if (crafters.size() < 1) {
             // keep the orders while a crafter may just not be available
             if (Arrays.stream(ForgeDirection.VALID_DIRECTIONS)
-                    .noneMatch(((CoreRoutedPipe) _service)::isConnectionUnavailable)
+                    .noneMatch(((CoreRoutedPipe) _service).container::isConnectionUnavailable)
                     && _service.getItemOrderManager().hasOrders(ResourceType.CRAFTING, ResourceType.EXTRA)) {
                 _service.getItemOrderManager().sendFailed();
             }
