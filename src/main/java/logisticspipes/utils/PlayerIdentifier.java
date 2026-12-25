@@ -3,6 +3,7 @@ package logisticspipes.utils;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -16,6 +17,10 @@ public class PlayerIdentifier {
     private static final Map<UUID, PlayerIdentifier> idBased = new HashMap<>();
     private static final Map<String, PlayerIdentifier> nameBased = new HashMap<>();
 
+    // One to 16 characters allowed in file names on every platform, and not a name Windows reserves
+    private static final Pattern FILE_NAME = Pattern.compile(
+            "(?i)(?!(con|prn|aux|nul|(com|lpt)[\\d\u00b9\u00b2\u00b3]) *(\\.|$))[^\\\\/:*?\"<>|\\p{Cntrl}]{1,16}");
+
     private PlayerIdentifier(String username, UUID id) {
         this.username = username;
         this.id = id;
@@ -28,15 +33,27 @@ public class PlayerIdentifier {
     private UUID id;
 
     public static PlayerIdentifier get(EntityPlayer player) {
-        return PlayerIdentifier.get(player.getGameProfile().getName(), player.getGameProfile().getId());
+        String name = player.getGameProfile().getName();
+        UUID id = player.getGameProfile().getId();
+        PlayerIdentifier ident = PlayerIdentifier.get(name, id);
+        if (id != null) {
+            // The profile knows the current name and id, saved data may not
+            ident.setID(id);
+            if (name != null && !name.isEmpty()) {
+                ident.username = name;
+            }
+        }
+        return ident;
     }
 
     public static PlayerIdentifier get(String username, UUID id) {
         if (PlayerIdentifier.idBased.containsKey(id)) {
             return PlayerIdentifier.idBased.get(id).setUsername(username);
         }
-        if (PlayerIdentifier.nameBased.containsKey(username)) {
-            return PlayerIdentifier.nameBased.get(username);
+        PlayerIdentifier named = PlayerIdentifier.nameBased.get(username);
+        // Names can move to another player, ids can't
+        if (named != null && (id == null || named.id == null)) {
+            return named;
         }
         if (id != null) {
             PlayerIdentifier ident = new PlayerIdentifier(username, id);
@@ -76,6 +93,13 @@ public class PlayerIdentifier {
 
     public String getAsString() {
         return id != null ? id.toString() : username;
+    }
+
+    /**
+     * @return whether the username can be used as a file name
+     */
+    public boolean hasFileName() {
+        return username != null && FILE_NAME.matcher(username).matches();
     }
 
     public PlayerIdentifier setUsername(String string) {

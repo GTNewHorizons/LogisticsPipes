@@ -3,7 +3,6 @@ package logisticspipes.config;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -27,7 +26,6 @@ import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.utils.PlayerIdentifier;
 import lombok.Getter;
-import lombok.SneakyThrows;
 
 public class PlayerConfig {
 
@@ -101,7 +99,6 @@ public class PlayerConfig {
         isUninitialised = false;
     }
 
-    @SneakyThrows(value = { FileNotFoundException.class, IOException.class })
     public void readFromFile() {
         World world = DimensionManager.getWorld(0);
         if (world == null) {
@@ -114,20 +111,21 @@ public class PlayerConfig {
         File lpNameLookup = new File(lpData, "names");
         NBTTagCompound lpUserData = null;
         lpNameLookup.mkdirs();
-        if (playerIdent.getId() == null) {
+        if (playerIdent.getId() == null && playerIdent.hasFileName()) {
             File lookup = new File(lpNameLookup, playerIdent.getUsername() + ".info");
             if (lookup.exists()) {
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(new GZIPInputStream(new FileInputStream(lookup))));
-                String uid = reader.readLine();
-                reader.close();
-                UUID uuid = UUID.fromString(uid);
-                if (uuid != null) {
-                    playerIdent.setID(uuid);
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(new GZIPInputStream(new FileInputStream(lookup))))) {
+                    String uid = reader.readLine();
+                    if (uid != null) {
+                        playerIdent.setID(UUID.fromString(uid));
+                    }
+                } catch (IOException | IllegalArgumentException e) {
+                    // Without a readable id we use the name.
                 }
             }
         }
-        if (playerIdent.getUsername() != null && !playerIdent.getUsername().isEmpty()) {
+        if (playerIdent.hasFileName()) {
             File file = new File(lpData, playerIdent.getUsername() + ".info");
             if (file.exists()) {
                 fileAccesLock.lock();
@@ -165,7 +163,6 @@ public class PlayerConfig {
         isUninitialised = false;
     }
 
-    @SneakyThrows(value = { FileNotFoundException.class, IOException.class })
     public void writeToFile() {
         World world = DimensionManager.getWorld(0);
         if (world == null) {
@@ -182,14 +179,16 @@ public class PlayerConfig {
         lpUserData.setBoolean("useFallbackRenderer", useFallbackRenderer);
         lpUserData.setInteger("renderPipeDistance", renderPipeDistance);
         lpUserData.setInteger("renderPipeContentDistance", renderPipeContentDistance);
-        if (playerIdent.getId() != null && playerIdent.getUsername() != null && !playerIdent.getUsername().isEmpty()) {
+        if (playerIdent.getId() != null && playerIdent.hasFileName()) {
             File lookup = new File(lpNameLookup, playerIdent.getUsername() + ".info");
             if (lookup.exists()) {
                 lookup.delete();
             }
-            PrintWriter writer = new PrintWriter(new GZIPOutputStream(new FileOutputStream(lookup)));
-            writer.println(playerIdent.getId().toString());
-            writer.close();
+            try (PrintWriter writer = new PrintWriter(new GZIPOutputStream(new FileOutputStream(lookup)))) {
+                writer.println(playerIdent.getId().toString());
+            } catch (IOException e) {
+                // If we can't save it, so be it.
+            }
         }
         if (playerIdent.getId() != null) {
             File file = new File(lpData, playerIdent.getId().toString() + ".info");
@@ -206,7 +205,7 @@ public class PlayerConfig {
             }
             lpUserData = null;
         }
-        if (lpUserData != null) {
+        if (lpUserData != null && playerIdent.hasFileName()) {
             File file = new File(lpData, playerIdent.getUsername() + ".info");
             if (file.exists()) {
                 file.delete();
