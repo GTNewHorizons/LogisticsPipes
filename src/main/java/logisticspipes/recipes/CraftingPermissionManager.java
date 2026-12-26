@@ -75,7 +75,7 @@ public class CraftingPermissionManager {
     }
 
     private static File getPlayerFile(PlayerIdentifier player) throws IOException {
-        if (player.getId() == null && !player.hasFileName()) {
+        if (player.getId() == null && !player.canUseUsernameAsFileName()) {
             throw new IOException("No permission file for this player");
         }
         return new File(MainProxy.getLPFolder(), player.getAsString() + "_craft.dat");

@@ -98,7 +98,7 @@ public class PlayerIdentifier {
     /**
      * @return whether the username can be used as a file name
      */
-    public boolean hasFileName() {
+    public boolean canUseUsernameAsFileName() {
         return username != null && FILE_NAME.matcher(username).matches();
     }
 
