@@ -543,6 +543,11 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
         boolean changed = false;
 
         for (int i = 0; i < 6; i++) {
+            ForgeDirection dir = ForgeDirection.VALID_DIRECTIONS[i];
+            if (!thisPipe.getWorld().blockExists(_xCoord + dir.offsetX, _yCoord, _zCoord + dir.offsetZ)) {
+                // unknown at the moment
+                sideDisconnected[i] = oldSideDisconnected[i];
+            }
             changed |= sideDisconnected[i] != oldSideDisconnected[i];
         }
         if (changed) {

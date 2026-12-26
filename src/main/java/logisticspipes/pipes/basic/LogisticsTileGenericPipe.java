@@ -15,6 +15,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -169,6 +170,7 @@ public class LogisticsTileGenericPipe extends TileEntity
         pos = new BlockPos(xCoord, yCoord, zCoord);
 
         initialized = false;
+        chunk = null;
         tileBuffer = null;
         bindPipe();
         if (pipe != null) {
@@ -188,6 +190,9 @@ public class LogisticsTileGenericPipe extends TileEntity
 
     @Override
     public void updateEntity() {
+        if (chunk != null && !chunk.isChunkLoaded) {
+            return;
+        }
         Info debug = StackTraceUtil.DUMMY_INFO;
         if (LPConstants.DEBUG) {
             Info superDebug = StackTraceUtil.addSuperTraceInformation("Time: " + getWorld().getWorldTime());
@@ -539,6 +544,11 @@ public class LogisticsTileGenericPipe extends TileEntity
     }
 
     @Override
+    public boolean isReadyForItems() {
+        return isRouterInitialized() && (!isRoutingPipe() || !getRoutingPipe().initialInit());
+    }
+
+    @Override
     public boolean isRoutingPipe() {
         return pipe instanceof CoreRoutedPipe;
     }
@@ -711,6 +721,8 @@ public class LogisticsTileGenericPipe extends TileEntity
 
     @Getter
     private boolean initialized = false;
+    /** The chunk that holds this pipe, null until the pipe is initialized. */
+    private Chunk chunk;
 
     public boolean[] pipeConnectionsBuffer = new boolean[6];
     public boolean[] pipeBCConnectionsBuffer = new boolean[6];
@@ -744,6 +756,7 @@ public class LogisticsTileGenericPipe extends TileEntity
 
     public void initialize(CoreUnroutedPipe pipe) {
         blockType = getBlockType();
+        chunk = worldObj.getChunkFromBlockCoords(xCoord, zCoord);
 
         if (pipe == null) {
             LogisticsPipes.log
@@ -899,6 +912,14 @@ public class LogisticsTileGenericPipe extends TileEntity
             return renderState.pipeConnectionMatrix.isConnected(with);
         }
         return pipeConnectionsBuffer[with.ordinal()];
+    }
+
+    /**
+     * @return whether something is connected on this side, but currently not available
+     */
+    public boolean isConnectionUnavailable(ForgeDirection dir) {
+        return !worldObj.blockExists(xCoord + dir.offsetX, yCoord, zCoord + dir.offsetZ)
+                && pipeConnectionsBuffer[dir.ordinal()];
     }
 
     /**
