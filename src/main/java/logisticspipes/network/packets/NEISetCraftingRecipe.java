@@ -76,7 +76,11 @@ public class NEISetCraftingRecipe extends ModuleCoordinatesPacket {
     public void readData(LPDataInputStream data) throws IOException {
         super.readData(data);
 
-        content = new ItemStack[data.readInt()];
+        int size = data.readInt();
+        if (size < 0 || size > Byte.MAX_VALUE) {
+            throw new IOException("Invalid size " + size);
+        }
+        content = new ItemStack[size];
 
         byte index = data.readByte();
 

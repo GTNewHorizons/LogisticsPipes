@@ -491,8 +491,6 @@ public class GuiCraftingPipe extends ModuleBaseGui {
                 return;
             case 4:
                 _pipe.openAttachedGui(_player);
-                // LogisticsEventListener.addGuiToReopen(_pipe.getX(), _pipe.getY(), _pipe.getZ(), 0); //TODO reactivate
-                // this
                 return;
             case 20:
                 _pipe.priorityUp(_player);

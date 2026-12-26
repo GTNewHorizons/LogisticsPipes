@@ -9,16 +9,20 @@ import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Queue;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.common.gameevent.TickEvent.ServerTickEvent;
+import logisticspipes.LogisticsPipes;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
 import logisticspipes.network.PacketHandler;
@@ -28,6 +32,10 @@ import logisticspipes.proxy.MainProxy;
 import logisticspipes.utils.tuples.Pair;
 
 public class ServerPacketBufferHandlerThread {
+
+    // Clients split their data into chunks of this size before compressing it
+    private static final int MAX_CHUNK_SIZE = 32 * 1024;
+    private static final int MAX_PACKET_SIZE = 2 * 1024 * 1024;
 
     private static class ServerCompressorThread extends Thread {
 
@@ -157,7 +165,7 @@ public class ServerPacketBufferHandlerThread {
         // Map of Player to received compressed C->S data
         private final HashMap<UUID, LinkedList<byte[]>> queue = new HashMap<>();
         // Map of Player to decompressed serialized C->S data
-        private final HashMap<UUID, byte[]> ByteBuffer = new HashMap<>();
+        private final Map<UUID, byte[]> ByteBuffer = new ConcurrentHashMap<>();
         // FIFO for deserialized C->S packets, decompressor adds, tickEnd removes
         private final LinkedList<Pair<UUID, byte[]>> PacketBuffer = new LinkedList<>();
         // Clear content on next tick
@@ -183,8 +191,9 @@ public class ServerPacketBufferHandlerThread {
                 if (flag) {
                     try {
                         PacketHandler.onPacketData(new LPDataInputStream(part.getValue2()), part.getValue1());
-                    } catch (IOException e) {
-                        e.printStackTrace();
+                    } catch (Throwable t) {
+                        // Same result as for packets that arrive unbuffered
+                        disconnect(part.getValue1(), t);
                     }
                 }
             } while (flag);
@@ -197,6 +206,17 @@ public class ServerPacketBufferHandlerThread {
                         ByteBuffer.remove(player);
                     }
                 } while (player != null);
+            }
+        }
+
+        private void disconnect(UUID playerId, Throwable cause) {
+            LogisticsPipes.log.error("Could not process the packets of player {}", playerId, cause);
+            synchronized (PacketBuffer) {
+                PacketBuffer.removeIf(part -> part.getValue1().equals(playerId));
+            }
+            EntityPlayer player = MainProxy.uuidToPlayerMap.get(playerId);
+            if (player instanceof EntityPlayerMP) {
+                ((EntityPlayerMP) player).playerNetServerHandler.kickPlayerFromServer("Invalid Logistics Pipes packet");
             }
         }
 
@@ -231,7 +251,13 @@ public class ServerPacketBufferHandlerThread {
                     }
                     if (flag && buffer != null && playerId != null) {
                         byte[] ByteBufferForPlayer = ByteBuffer.computeIfAbsent(playerId, k -> new byte[] {});
-                        byte[] packetbytes = ServerPacketBufferHandlerThread.decompress(buffer);
+                        byte[] packetbytes;
+                        try {
+                            packetbytes = ServerPacketBufferHandlerThread.decompress(buffer);
+                        } catch (IOException e) {
+                            LogisticsPipes.log.error("Could not decompress the packets of player {}", playerId, e);
+                            continue;
+                        }
                         byte[] newBuffer = new byte[packetbytes.length + ByteBufferForPlayer.length];
                         System.arraycopy(ByteBufferForPlayer, 0, newBuffer, 0, ByteBufferForPlayer.length);
                         System.arraycopy(packetbytes, 0, newBuffer, ByteBufferForPlayer.length, packetbytes.length);
@@ -245,6 +271,11 @@ public class ServerPacketBufferHandlerThread {
                         int size = ((ByteBufferForPlayer[0] & 255) << 24) + ((ByteBufferForPlayer[1] & 255) << 16)
                                 + ((ByteBufferForPlayer[2] & 255) << 8)
                                 + ((ByteBufferForPlayer[3] & 255) << 0);
+                        if (size < 0 || size > MAX_PACKET_SIZE) {
+                            LogisticsPipes.log.error("Invalid packet size {} from player {}", size, entry.getKey());
+                            entry.setValue(new byte[0]);
+                            break;
+                        }
                         if (size + 4 > ByteBufferForPlayer.length) {
                             break;
                         }
@@ -322,16 +353,15 @@ public class ServerPacketBufferHandlerThread {
         return byteArrayOutputStream.toByteArray();
     }
 
-    private static byte[] decompress(byte[] contentBytes) {
+    private static byte[] decompress(byte[] contentBytes) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try {
-            GZIPInputStream gzip = new GZIPInputStream(new ByteArrayInputStream(contentBytes));
-            int buffer;
-            while ((buffer = gzip.read()) != -1) {
-                out.write(buffer);
+        GZIPInputStream gzip = new GZIPInputStream(new ByteArrayInputStream(contentBytes));
+        int buffer;
+        while ((buffer = gzip.read()) != -1) {
+            if (out.size() == MAX_CHUNK_SIZE) {
+                throw new IOException("Buffered packets are too large");
             }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            out.write(buffer);
         }
         return out.toByteArray();
     }

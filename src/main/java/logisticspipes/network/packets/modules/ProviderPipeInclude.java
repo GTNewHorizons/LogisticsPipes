@@ -4,12 +4,13 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import cpw.mods.fml.client.FMLClientHandler;
 import logisticspipes.gui.GuiProviderPipe;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.PipeItemsProviderLogistics;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 
-public class ProviderPipeInclude extends IntegerCoordinatesPacket {
+public class ProviderPipeInclude extends IntegerCoordinatesPacket implements ClientboundPacket {
 
     public ProviderPipeInclude(int id) {
         super(id);

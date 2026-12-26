@@ -45,11 +45,7 @@ public class DebugTargetResponse extends ModernPacket {
     @Override
     public void readData(LPDataInputStream data) throws IOException {
         mode = TargetMode.values()[data.readByte()];
-        int size = data.readInt();
-        additions = new int[size];
-        for (int i = 0; i < size; i++) {
-            additions[i] = data.readInt();
-        }
+        additions = data.readIntegerArray();
     }
 
     @Override

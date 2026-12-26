@@ -7,8 +7,8 @@ import logisticspipes.network.NewGuiHandler;
 import logisticspipes.network.abstractpackets.CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.guis.pipe.ChassiGuiProvider;
-import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.utils.PlayerAccess;
 
 public class GuiOpenChassie extends CoordinatesPacket {
 
@@ -19,7 +19,7 @@ public class GuiOpenChassie extends CoordinatesPacket {
     @Override
     public void processPacket(EntityPlayer player) {
         LogisticsTileGenericPipe pipe = this.getPipe(player.getEntityWorld());
-        if (!(pipe.pipe instanceof CoreRoutedPipe)) {
+        if (!PlayerAccess.canOpenGui(player, pipe)) {
             return;
         }
         NewGuiHandler.getGui(ChassiGuiProvider.class).setFlag(pipe.pipe.getUpgradeManager().hasUpgradeModuleUpgrade())

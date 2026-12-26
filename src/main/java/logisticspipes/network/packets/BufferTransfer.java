@@ -40,8 +40,7 @@ public class BufferTransfer extends ModernPacket {
 
     @Override
     public void readData(LPDataInputStream data) throws IOException {
-        content = new byte[data.readInt()];
-        data.read(content);
+        content = data.readByteArray();
     }
 
     @Override

@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.proxy.MainProxy;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class GUIPacket extends ModernPacket {
+public class GUIPacket extends ModernPacket implements ClientboundPacket {
 
     /**
      * GUI Type ID
@@ -44,8 +45,7 @@ public class GUIPacket extends ModernPacket {
     public void readData(LPDataInputStream data) throws IOException {
         guiID = data.readInt();
         windowID = data.readInt();
-        guiData = new byte[data.readInt()];
-        data.read(guiData);
+        guiData = data.readByteArray();
     }
 
     @Override

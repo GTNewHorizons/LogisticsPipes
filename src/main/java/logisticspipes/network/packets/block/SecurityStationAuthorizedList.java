@@ -2,13 +2,14 @@ package logisticspipes.network.packets.block;
 
 import net.minecraft.entity.player.EntityPlayer;
 
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.abstractpackets.StringListPacket;
 import logisticspipes.proxy.SimpleServiceLocator;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class SecurityStationAuthorizedList extends StringListPacket {
+public class SecurityStationAuthorizedList extends StringListPacket implements ClientboundPacket {
 
     public SecurityStationAuthorizedList(int id) {
         super(id);

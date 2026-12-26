@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import net.minecraft.entity.player.EntityPlayer;
 
+import logisticspipes.commands.LogisticsPipesCommand;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
 import logisticspipes.network.PacketHandler;
@@ -40,7 +41,8 @@ public class UpdateName extends ModernPacket {
             MainProxy.sendPacketToServer(
                     PacketHandler.getPacket(UpdateName.class).setIdent(getIdent())
                             .setName(getIdent().getFriendlyName()));
-        } else {
+        } else if (LogisticsPipesCommand.isOP(player)) {
+            // Names are only requested by the transfernames command
             MainProxy.proxy.updateNames(getIdent(), getName());
         }
     }
