@@ -7,6 +7,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -52,7 +55,7 @@ public class PlayerConfig {
     /** Settings file named after the player, removed once the settings are saved under the player's id */
     private File oldFile;
 
-    /** The settings file exists but couldn't be read, so it is kept until the player changes a setting */
+    /** The settings file exists but couldn't be read, so it is kept until the client sends its settings */
     private boolean readFailed;
 
     public PlayerConfig(PlayerIdentifier ident) {
@@ -217,8 +220,13 @@ public class PlayerConfig {
             try (FileOutputStream out = new FileOutputStream(newFile)) {
                 CompressedStreamTools.writeCompressed(settings, out);
             }
-            // Windows can't rename onto an existing file
-            return newFile.renameTo(file) || file.delete() && newFile.renameTo(file);
+            try {
+                Files.move(newFile.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE);
+                return true;
+            } catch (InvalidPathException e) {
+                // The system encoding can't represent the path, which only File supports
+                return newFile.renameTo(file);
+            }
         } catch (IOException e) {
             // If we can't save them, so be it.
             return false;

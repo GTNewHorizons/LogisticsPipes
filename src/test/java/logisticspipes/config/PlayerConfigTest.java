@@ -114,5 +114,39 @@ class PlayerConfigTest {
 
         assertTrue(blocked.delete());
         assertEquals(20, load().getRenderPipeDistance());
+
+        File inside = new File(idFile, "file");
+        assertTrue(inside.mkdirs());
+        config.writeToFolder(folder);
+        assertTrue(nameFile.exists());
+    }
+
+    @Test
+    void keepsPreviousSettingsWhenSavingFails() throws IOException {
+        save(idFile, 30);
+        PlayerConfig config = load();
+        config.setRenderPipeDistance(40);
+        File blocked = new File(idFile.getPath() + ".tmp");
+        assertTrue(blocked.mkdir());
+        config.writeToFolder(folder);
+        assertEquals(30, load().getRenderPipeDistance());
+
+        assertTrue(blocked.delete());
+        config.writeToFolder(folder);
+        assertEquals(40, load().getRenderPipeDistance());
+        assertFalse(blocked.exists());
+    }
+
+    @Test
+    void savesUnderIdWhenNameIsNoFileName() {
+        PlayerConfig config = new PlayerConfig(PlayerIdentifier.get("Con", id));
+        config.readFromFolder(folder);
+        config.setRenderPipeDistance(40);
+        config.writeToFolder(folder);
+        assertFalse(new File(folder, "names/Con.info").exists());
+
+        config = new PlayerConfig(PlayerIdentifier.get("Con", id));
+        config.readFromFolder(folder);
+        assertEquals(40, config.getRenderPipeDistance());
     }
 }
