@@ -15,7 +15,6 @@ import java.util.zip.GZIPOutputStream;
 
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ReportedException;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
@@ -50,7 +49,7 @@ public class PlayerConfig {
     @Getter
     private boolean isUninitialised;
 
-    /** Settings file named after the player, removed once its content is saved under the player's id */
+    /** Settings file named after the player, removed once the settings are saved under the player's id */
     private File oldFile;
 
     /** The settings file exists but couldn't be read, so it is kept until the player changes a setting */
@@ -135,20 +134,17 @@ public class PlayerConfig {
             }
         }
         File idFile = playerIdent.getId() == null ? null : new File(lpData, playerIdent.getId().toString() + ".info");
+        File nameFile = playerIdent.canUseUsernameAsFileName() ? new File(lpData, playerIdent.getUsername() + ".info")
+                : null;
         if (idFile != null && idFile.exists()) {
             lpUserData = readSettings(idFile);
-        } else if (playerIdent.canUseUsernameAsFileName()) {
-            File nameFile = new File(lpData, playerIdent.getUsername() + ".info");
-            if (nameFile.exists()) {
-                lpUserData = readSettings(nameFile);
-                if (lpUserData != null) {
-                    oldFile = nameFile;
-                }
-            }
+        } else if (nameFile != null && nameFile.exists()) {
+            lpUserData = readSettings(nameFile);
         }
         if (lpUserData == null) {
             return;
         }
+        oldFile = nameFile;
         useNewRenderer = lpUserData.getBoolean("useNewRenderer");
         useVBORenderer = lpUserData.getBoolean("useVBORenderer");
         renderPipeDistance = lpUserData.getInteger("renderPipeDistance");
@@ -204,8 +200,8 @@ public class PlayerConfig {
         fileAccesLock.lock();
         try (FileInputStream in = new FileInputStream(file)) {
             return CompressedStreamTools.readCompressed(in);
-        } catch (IOException | ReportedException e) {
-            // We simply can't load the old settings. Just fall back to the default.
+        } catch (IOException | RuntimeException e) {
+            // Damaged data can throw both. Just fall back to the default.
             readFailed = true;
             return null;
         } finally {

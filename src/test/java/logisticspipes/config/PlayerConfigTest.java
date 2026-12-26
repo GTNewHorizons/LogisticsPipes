@@ -2,10 +2,13 @@ package logisticspipes.config;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.UUID;
+import java.util.zip.GZIPOutputStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,14 +68,22 @@ class PlayerConfigTest {
         assertEquals(30, config.getRenderPipeDistance());
 
         config.writeToFolder(folder);
-        assertTrue(nameFile.exists());
+        assertFalse(nameFile.exists());
         assertEquals(30, load().getRenderPipeDistance());
     }
 
     @Test
     void keepsUnreadableFilesUntilSettingsChange() throws IOException {
+        ByteArrayOutputStream invalidTag = new ByteArrayOutputStream();
+        try (OutputStream out = new GZIPOutputStream(invalidTag)) {
+            out.write(new byte[] { 10, 0, 0, 99, 0, 0 });
+        }
+        checkUnreadable(new byte[] { 1, 2, 3 });
+        checkUnreadable(invalidTag.toByteArray());
+    }
+
+    private void checkUnreadable(byte[] content) throws IOException {
         for (File file : new File[] { nameFile, idFile }) {
-            byte[] content = { 1, 2, 3 };
             Files.write(file.toPath(), content);
             PlayerConfig config = load();
             assertEquals(DEFAULT, config.getRenderPipeDistance());
@@ -88,6 +99,7 @@ class PlayerConfigTest {
             config.writeToFolder(folder);
             assertEquals(40, load().getRenderPipeDistance());
             Files.delete(idFile.toPath());
+            Files.deleteIfExists(nameFile.toPath());
         }
     }
 
