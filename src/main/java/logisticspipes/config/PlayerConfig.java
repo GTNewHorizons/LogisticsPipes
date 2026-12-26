@@ -3,11 +3,13 @@ package logisticspipes.config;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -27,7 +29,6 @@ import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.utils.PlayerIdentifier;
 import lombok.Getter;
-import lombok.SneakyThrows;
 
 public class PlayerConfig {
 
@@ -50,6 +51,12 @@ public class PlayerConfig {
 
     @Getter
     private boolean isUninitialised;
+
+    /** Settings file named after the player, removed once the settings are saved under the player's id */
+    private File oldFile;
+
+    /** The settings file exists but couldn't be read, so it is kept until the client sends its settings */
+    private boolean readFailed;
 
     public PlayerConfig(PlayerIdentifier ident) {
         this(false, ident);
@@ -101,7 +108,6 @@ public class PlayerConfig {
         isUninitialised = false;
     }
 
-    @SneakyThrows(value = { FileNotFoundException.class, IOException.class })
     public void readFromFile() {
         World world = DimensionManager.getWorld(0);
         if (world == null) {
@@ -109,54 +115,39 @@ public class PlayerConfig {
                     .printStackTrace();
             return;
         }
-        File worldDir = world.getSaveHandler().getWorldDirectory();
-        File lpData = new File(worldDir, "logisticspipes");
+        readFromFolder(new File(world.getSaveHandler().getWorldDirectory(), "logisticspipes"));
+    }
+
+    void readFromFolder(File lpData) {
         File lpNameLookup = new File(lpData, "names");
         NBTTagCompound lpUserData = null;
         lpNameLookup.mkdirs();
-        if (playerIdent.getId() == null) {
+        if (playerIdent.getId() == null && playerIdent.canUseUsernameAsFileName()) {
             File lookup = new File(lpNameLookup, playerIdent.getUsername() + ".info");
             if (lookup.exists()) {
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(new GZIPInputStream(new FileInputStream(lookup))));
-                String uid = reader.readLine();
-                reader.close();
-                UUID uuid = UUID.fromString(uid);
-                if (uuid != null) {
-                    playerIdent.setID(uuid);
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(new GZIPInputStream(new FileInputStream(lookup))))) {
+                    String uid = reader.readLine();
+                    if (uid != null) {
+                        playerIdent.setID(UUID.fromString(uid));
+                    }
+                } catch (IOException | IllegalArgumentException e) {
+                    // Without a readable id we use the name.
                 }
             }
         }
-        if (playerIdent.getUsername() != null && !playerIdent.getUsername().isEmpty()) {
-            File file = new File(lpData, playerIdent.getUsername() + ".info");
-            if (file.exists()) {
-                fileAccesLock.lock();
-                try {
-                    lpUserData = CompressedStreamTools.readCompressed(new FileInputStream(file));
-                } catch (IOException e) {
-                    // We simply can't load the old settings. Just fall back to the default once.
-                } finally {
-                    fileAccesLock.unlock();
-                }
-                file.delete();
-            }
-        }
-        if (lpUserData == null && playerIdent.getId() != null) {
-            File file = new File(lpData, playerIdent.getId().toString() + ".info");
-            if (file.exists()) {
-                fileAccesLock.lock();
-                try {
-                    lpUserData = CompressedStreamTools.readCompressed(new FileInputStream(file));
-                } catch (IOException e) {
-                    // We simply can't load the old settings. Just fall back to the default once.
-                } finally {
-                    fileAccesLock.unlock();
-                }
-            }
+        File idFile = playerIdent.getId() == null ? null : new File(lpData, playerIdent.getId().toString() + ".info");
+        File nameFile = playerIdent.canUseUsernameAsFileName() ? new File(lpData, playerIdent.getUsername() + ".info")
+                : null;
+        if (idFile != null && idFile.exists()) {
+            lpUserData = readSettings(idFile);
+        } else if (nameFile != null && nameFile.exists()) {
+            lpUserData = readSettings(nameFile);
         }
         if (lpUserData == null) {
             return;
         }
+        oldFile = nameFile;
         useNewRenderer = lpUserData.getBoolean("useNewRenderer");
         useVBORenderer = lpUserData.getBoolean("useVBORenderer");
         renderPipeDistance = lpUserData.getInteger("renderPipeDistance");
@@ -165,7 +156,6 @@ public class PlayerConfig {
         isUninitialised = false;
     }
 
-    @SneakyThrows(value = { FileNotFoundException.class, IOException.class })
     public void writeToFile() {
         World world = DimensionManager.getWorld(0);
         if (world == null) {
@@ -173,8 +163,10 @@ public class PlayerConfig {
                     .printStackTrace();
             return;
         }
-        File worldDir = world.getSaveHandler().getWorldDirectory();
-        File lpData = new File(worldDir, "logisticspipes");
+        writeToFolder(new File(world.getSaveHandler().getWorldDirectory(), "logisticspipes"));
+    }
+
+    void writeToFolder(File lpData) {
         File lpNameLookup = new File(lpData, "names");
         NBTTagCompound lpUserData = new NBTTagCompound();
         lpUserData.setBoolean("useNewRenderer", useNewRenderer);
@@ -182,43 +174,64 @@ public class PlayerConfig {
         lpUserData.setBoolean("useFallbackRenderer", useFallbackRenderer);
         lpUserData.setInteger("renderPipeDistance", renderPipeDistance);
         lpUserData.setInteger("renderPipeContentDistance", renderPipeContentDistance);
-        if (playerIdent.getId() != null && playerIdent.getUsername() != null && !playerIdent.getUsername().isEmpty()) {
+        if (playerIdent.getId() != null && playerIdent.canUseUsernameAsFileName()) {
             File lookup = new File(lpNameLookup, playerIdent.getUsername() + ".info");
             if (lookup.exists()) {
                 lookup.delete();
             }
-            PrintWriter writer = new PrintWriter(new GZIPOutputStream(new FileOutputStream(lookup)));
-            writer.println(playerIdent.getId().toString());
-            writer.close();
+            try (PrintWriter writer = new PrintWriter(new GZIPOutputStream(new FileOutputStream(lookup)))) {
+                writer.println(playerIdent.getId().toString());
+            } catch (IOException e) {
+                // If we can't save it, so be it.
+            }
+        }
+        if (readFailed) {
+            return;
         }
         if (playerIdent.getId() != null) {
-            File file = new File(lpData, playerIdent.getId().toString() + ".info");
-            if (file.exists()) {
-                file.delete();
+            boolean saved = writeSettings(new File(lpData, playerIdent.getId().toString() + ".info"), lpUserData);
+            if (saved && oldFile != null) {
+                oldFile.delete();
+                oldFile = null;
             }
-            fileAccesLock.lock();
-            try {
-                CompressedStreamTools.writeCompressed(lpUserData, new FileOutputStream(file));
-            } catch (IOException e) {
-                // If we can't save them, so be it.
-            } finally {
-                fileAccesLock.unlock();
-            }
-            lpUserData = null;
+        } else if (playerIdent.canUseUsernameAsFileName()) {
+            writeSettings(new File(lpData, playerIdent.getUsername() + ".info"), lpUserData);
         }
-        if (lpUserData != null) {
-            File file = new File(lpData, playerIdent.getUsername() + ".info");
-            if (file.exists()) {
-                file.delete();
+    }
+
+    private NBTTagCompound readSettings(File file) {
+        fileAccesLock.lock();
+        try (FileInputStream in = new FileInputStream(file)) {
+            return CompressedStreamTools.readCompressed(in);
+        } catch (IOException | RuntimeException e) {
+            // Damaged data can throw both. Just fall back to the default.
+            readFailed = true;
+            return null;
+        } finally {
+            fileAccesLock.unlock();
+        }
+    }
+
+    private static boolean writeSettings(File file, NBTTagCompound settings) {
+        // Write a new file first, so a failed save leaves the previous one intact
+        File newFile = new File(file.getPath() + ".tmp");
+        fileAccesLock.lock();
+        try {
+            try (FileOutputStream out = new FileOutputStream(newFile)) {
+                CompressedStreamTools.writeCompressed(settings, out);
             }
-            fileAccesLock.lock();
             try {
-                CompressedStreamTools.writeCompressed(lpUserData, new FileOutputStream(file));
-            } catch (IOException e) {
-                // If we can't save them, so be it.
-            } finally {
-                fileAccesLock.unlock();
+                Files.move(newFile.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE);
+                return true;
+            } catch (InvalidPathException e) {
+                // The system encoding can't represent the path, which only File supports
+                return newFile.renameTo(file);
             }
+        } catch (IOException e) {
+            // If we can't save them, so be it.
+            return false;
+        } finally {
+            fileAccesLock.unlock();
         }
     }
 
@@ -229,6 +242,7 @@ public class PlayerConfig {
         playerConfig.useVBORenderer = useVBORenderer;
         playerConfig.useFallbackRenderer = useFallbackRenderer;
         playerConfig.isUninitialised = false;
+        playerConfig.readFailed = false;
     }
 
     public boolean isUseNewRenderer() {

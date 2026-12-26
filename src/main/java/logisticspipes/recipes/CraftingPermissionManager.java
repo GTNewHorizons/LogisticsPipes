@@ -74,10 +74,16 @@ public class CraftingPermissionManager {
         return serverCache.get(player).getValue2();
     }
 
+    private static File getPlayerFile(PlayerIdentifier player) throws IOException {
+        if (player.getId() == null && !player.canUseUsernameAsFileName()) {
+            throw new IOException("No permission file for this player");
+        }
+        return new File(MainProxy.getLPFolder(), player.getAsString() + "_craft.dat");
+    }
+
     public void load(PlayerIdentifier player) {
         try {
-            File lpFolder = MainProxy.getLPFolder();
-            File playerFile = new File(lpFolder, player.getAsString() + "_craft.dat");
+            File playerFile = getPlayerFile(player);
             DataInputStream din = new DataInputStream(new FileInputStream(playerFile));
             NBTTagCompound nbt = CompressedStreamTools.read(din);
             din.close();
@@ -97,8 +103,7 @@ public class CraftingPermissionManager {
         serverCache.get(player).setValue1(System.currentTimeMillis());
         serverCache.get(player).setValue2(enumSet);
         try {
-            File lpFolder = MainProxy.getLPFolder();
-            File playerFile = new File(lpFolder, player.getAsString() + "_craft.dat");
+            File playerFile = getPlayerFile(player);
             DataOutputStream din = new DataOutputStream(new FileOutputStream(playerFile));
             NBTTagCompound nbt = new NBTTagCompound();
             for (CraftingDependency type : CraftingDependency.values()) {
