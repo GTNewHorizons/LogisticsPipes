@@ -82,8 +82,8 @@ public class ItemDisplay {
     private static DisplayOption option = DisplayOption.ID;
 
     public ItemDisplay(IItemSearch search, FontRenderer fontRenderer, LogisticsBaseGuiScreen screen,
-                       ISpecialItemRenderer renderer, int left, int top, int width, int height, int[] amountChangeMode,
-                       boolean shiftPageChange) {
+            ISpecialItemRenderer renderer, int left, int top, int width, int height, int[] amountChangeMode,
+            boolean shiftPageChange) {
         this.search = search;
         this.fontRenderer = fontRenderer;
         this.screen = screen;
@@ -244,7 +244,7 @@ public class ItemDisplay {
             page = maxPage;
         }
         String pageString = String
-            .format(StringUtils.translate("gui.networkstatistics.ItemDisplay"), page + 1, maxPage + 1);
+                .format(StringUtils.translate("gui.networkstatistics.ItemDisplay"), page + 1, maxPage + 1);
         fontRenderer.drawString(pageString, x - fontRenderer.getStringWidth(pageString) / 2, y, 0x404040);
     }
 
@@ -411,7 +411,7 @@ public class ItemDisplay {
                 this.requestCount = Integer.parseInt(Integer.toString(this.requestCount) + cNum);
             }
             this.lastNumInput = System.currentTimeMillis();
-        } catch(NumberFormatException ignored) {
+        } catch (NumberFormatException ignored) {
 
         }
     }
@@ -440,8 +440,7 @@ public class ItemDisplay {
 
         boolean increase = (wheel > 0);
 
-        if (Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL)
-            increase = !increase;
+        if (Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) increase = !increase;
 
         if (increase) {
             if (index != 1 && requestCount == 1) {
@@ -515,8 +514,8 @@ public class ItemDisplay {
         selectedItem = null;
         for (Entry<Pair<Integer, Integer>, ItemIdentifierStack> entry : map.entrySet()) {
             if (x >= entry.getKey().getValue1() && x < entry.getKey().getValue1() + ItemDisplay.PANELSIZEX
-                && y >= entry.getKey().getValue2()
-                && y < entry.getKey().getValue2() + ItemDisplay.PANELSIZEY) {
+                    && y >= entry.getKey().getValue2()
+                    && y < entry.getKey().getValue2() + ItemDisplay.PANELSIZEY) {
                 selectedItem = entry.getValue();
 
                 if (GuiScreen.isCtrlKeyDown() || GuiScreen.isShiftKeyDown()) {
@@ -536,8 +535,6 @@ public class ItemDisplay {
                 }
 
                 this.lastClick = System.currentTimeMillis();
-
-
 
                 return true;
             }

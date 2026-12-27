@@ -66,7 +66,7 @@ import logisticspipes.utils.string.StringUtils;
 import logisticspipes.utils.tuples.Pair;
 
 public class GuiRequestTable extends LogisticsBaseGuiScreen
-    implements IItemSearch, ISpecialItemRenderer, IDiskProvider {
+        implements IItemSearch, ISpecialItemRenderer, IDiskProvider {
 
     private static final int[] AMOUNT_CHANGE_MODE = { 1, 10, 64, 64 };
 
@@ -124,11 +124,11 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             }
         }
         dummy.addCallableSlotHandler(
-            0,
-            _table.resultInv,
-            guiLeft + 101,
-            guiTop + 33,
-            () -> _table.getResultForClick(entityPlayer));
+                0,
+                _table.resultInv,
+                guiLeft + 101,
+                guiTop + 33,
+                () -> _table.getResultForClick(entityPlayer));
         dummy.addNormalSlot(0, _table.toSortInv, guiLeft + 164, guiTop + 51);
         dummy.addNormalSlot(0, _table.diskInv, guiLeft + 164, guiTop + 25);
         dummy.addNormalSlotsForPlayerInventory(20, 150);
@@ -196,16 +196,16 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
 
         if (itemDisplay == null) {
             itemDisplay = new ItemDisplay(
-                this,
-                mc.fontRenderer,
-                this,
-                this,
-                guiLeft + 205,
-                guiTop + 18,
-                200,
-                ySize - 100,
-                AMOUNT_CHANGE_MODE,
-                true);
+                    this,
+                    mc.fontRenderer,
+                    this,
+                    this,
+                    guiLeft + 205,
+                    guiTop + 18,
+                    200,
+                    ySize - 100,
+                    AMOUNT_CHANGE_MODE,
+                    true);
             itemDisplay.onDoubleClick = this::onDoubleClick;
         }
         itemDisplay.reposition(guiLeft + 205, guiTop + 18, 200, ySize - 100);
@@ -244,10 +244,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
 
         if (showRequest) {
             mc.fontRenderer.drawString(
-                StringUtils.translate(_title),
-                guiLeft + 180 + mc.fontRenderer.getStringWidth(StringUtils.translate(_title)) / 2,
-                guiTop + 6,
-                0x404040);
+                    StringUtils.translate(_title),
+                    guiLeft + 180 + mc.fontRenderer.getStringWidth(StringUtils.translate(_title)) / 2,
+                    guiTop + 6,
+                    0x404040);
             itemDisplay.renderPageNumber(right - 47, guiTop + 6);
 
             int popupColor = Color.getValue(Color.GREY);
@@ -255,10 +255,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                 popupColor = 0x404040;
             }
             mc.fontRenderer.drawString(
-                StringUtils.translate("gui.requesttable.Popup"),
-                guiLeft + 225,
-                bottom - 56,
-                popupColor);
+                    StringUtils.translate("gui.requesttable.Popup"),
+                    guiLeft + 225,
+                    bottom - 56,
+                    popupColor);
 
             itemDisplay.renderAmount(right - 103, bottom - 24, getStackAmount());
             // SearchInput
@@ -271,26 +271,26 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         for (int x = 0; x < 9; x++) {
             for (int y = 0; y < 3; y++) {
                 GuiGraphics.drawSlotBackground(
-                    mc,
-                    guiLeft + (x * 18) + 19,
-                    guiTop + (y * 18) + 79,
-                    GuiGraphics.CONTAINER_SLOT_TEXTURE);
+                        mc,
+                        guiLeft + (x * 18) + 19,
+                        guiTop + (y * 18) + 79,
+                        GuiGraphics.CONTAINER_SLOT_TEXTURE);
             }
         }
         for (int x = 0; x < 3; x++) {
             for (int y = 0; y < 3; y++) {
                 GuiGraphics.drawSlotBackground(
-                    mc,
-                    guiLeft + (x * 18) + 19,
-                    guiTop + (y * 18) + 14,
-                    GuiGraphics.CONTAINER_SLOT_TEXTURE);
+                        mc,
+                        guiLeft + (x * 18) + 19,
+                        guiTop + (y * 18) + 14,
+                        GuiGraphics.CONTAINER_SLOT_TEXTURE);
             }
         }
         mc.fontRenderer.drawString(
-            StringUtils.translate(GuiRequestTable.PREFIX + "Sort"),
-            guiLeft + 136,
-            guiTop + 55,
-            0xffffff);
+                StringUtils.translate(GuiRequestTable.PREFIX + "Sort"),
+                guiLeft + 136,
+                guiTop + 55,
+                0xffffff);
         GuiGraphics.drawSlotBackground(mc, guiLeft + 100, guiTop + 32, GuiGraphics.CONTAINER_SLOT_TEXTURE);
         GuiGraphics.drawSlotBackground(mc, guiLeft + 163, guiTop + 50, GuiGraphics.CONTAINER_SLOT_TEXTURE);
         drawRect(guiLeft + 75, guiTop + 38, guiLeft + 95, guiTop + 43, Color.DARKER_GREY);
@@ -302,12 +302,12 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             drawRect(guiLeft + 164 + a, guiTop + 65 - a, guiLeft + 166 + a, guiTop + 67 - a, Color.DARKER_GREY);
         }
         GuiGraphics.drawPlayerInventoryBackground(
-            mc,
-            guiLeft + 20,
-            guiTop + 150,
-            GuiGraphics.PLAYER_INVENTORY_SLOT_TEXTURE);
+                mc,
+                guiLeft + 20,
+                guiTop + 150,
+                GuiGraphics.PLAYER_INVENTORY_SLOT_TEXTURE);
         for (final Entry<Integer, Pair<IResource, LinkedLogisticsOrderList>> entry : _table.watchedRequests
-            .entrySet()) {
+                .entrySet()) {
             if (!handledExtention.get(entry.getKey())) {
                 handledExtention.set(entry.getKey());
                 extentionControllerLeft.addExtention(new GuiExtention() {
@@ -340,18 +340,18 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                         if (resource != null) {
                             stack = resource.getDisplayItem().makeNormalStack();
                             GuiScreen.itemRender.renderItemAndEffectIntoGUI(
-                                mc.fontRenderer,
-                                getMC().renderEngine,
-                                stack,
-                                left + 5,
-                                top + 5);
+                                    mc.fontRenderer,
+                                    getMC().renderEngine,
+                                    stack,
+                                    left + 5,
+                                    top + 5);
                             GuiScreen.itemRender.renderItemOverlayIntoGUI(
-                                mc.fontRenderer,
-                                getMC().renderEngine,
-                                stack,
-                                left + 5,
-                                top + 5,
-                                "");
+                                    mc.fontRenderer,
+                                    getMC().renderEngine,
+                                    stack,
+                                    left + 5,
+                                    top + 5,
+                                    "");
                             s = StringUtils.getFormatedStackSize(stack.stackSize, false);
                         } else {
                             s = "List";
@@ -362,22 +362,22 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
 
                         // Draw number
                         mc.fontRenderer.drawStringWithShadow(
-                            s,
-                            left + 22 - mc.fontRenderer.getStringWidth(s),
-                            top + 14,
-                            16777215);
+                                s,
+                                left + 22 - mc.fontRenderer.getStringWidth(s),
+                                top + 14,
+                                16777215);
                         if (isFullyExtended()) {
                             if (localControlledButton == null || orderIdForButton != entry.getKey()) {
                                 if (localControlledButton != null) {
                                     buttonList.remove(localControlledButton);
                                 }
                                 localControlledButton = new SmallGuiButton(
-                                    100,
-                                    guiLeft - 35,
-                                    guiTop + 10,
-                                    30,
-                                    10,
-                                    "more");
+                                        100,
+                                        guiLeft - 35,
+                                        guiTop + 10,
+                                        30,
+                                        10,
+                                        "more");
                                 buttonList.add(localControlledButton);
                                 orderIdForButton = entry.getKey();
                             }
@@ -396,14 +396,14 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                                 GL11.glEnable(GL11.GL_DEPTH_TEST);
                                 RenderHelper.enableGUIStandardItemLighting();
                                 GuiScreen.itemRender
-                                    .renderItemAndEffectIntoGUI(mc.fontRenderer, getMC().renderEngine, stack, x, y);
+                                        .renderItemAndEffectIntoGUI(mc.fontRenderer, getMC().renderEngine, stack, x, y);
                                 GuiScreen.itemRender.renderItemOverlayIntoGUI(
-                                    mc.fontRenderer,
-                                    getMC().renderEngine,
-                                    stack,
-                                    x,
-                                    y,
-                                    "");
+                                        mc.fontRenderer,
+                                        getMC().renderEngine,
+                                        stack,
+                                        x,
+                                        y,
+                                        "");
                                 s = StringUtils.getFormatedStackSize(stack.stackSize, false);
                                 GL11.glDisable(GL11.GL_LIGHTING);
                                 GL11.glDisable(GL11.GL_DEPTH_TEST);
@@ -411,10 +411,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
 
                                 // Draw number
                                 mc.fontRenderer.drawStringWithShadow(
-                                    s,
-                                    x + 17 - mc.fontRenderer.getStringWidth(s),
-                                    y + 9,
-                                    16777215);
+                                        s,
+                                        x + 17 - mc.fontRenderer.getStringWidth(s),
+                                        y + 9,
+                                        16777215);
                                 ordererPosition.put(new Pair<>(x, y), order);
                                 x += 18;
                                 if (x > left + getFinalWidth() - 18) {
@@ -480,25 +480,25 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                         if (isFullyExtended()) {
                             for (Pair<Integer, Integer> key : ordererPosition.keySet()) {
                                 if (xPos >= key.getValue1() && xPos < key.getValue1() + 18
-                                    && yPos >= key.getValue2()
-                                    && yPos < key.getValue2() + 18) {
+                                        && yPos >= key.getValue2()
+                                        && yPos < key.getValue2() + 18) {
                                     IOrderInfoProvider order = ordererPosition.get(key);
                                     List<String> list = new ArrayList<>();
                                     list.add(
-                                        ChatColor.BLUE + "Request Type: "
-                                            + ChatColor.YELLOW
-                                            + order.getType().name());
+                                            ChatColor.BLUE + "Request Type: "
+                                                    + ChatColor.YELLOW
+                                                    + order.getType().name());
                                     list.add(
-                                        ChatColor.BLUE + "Send to Router ID: "
-                                            + ChatColor.YELLOW
-                                            + order.getRouterId());
+                                            ChatColor.BLUE + "Send to Router ID: "
+                                                    + ChatColor.YELLOW
+                                                    + order.getRouterId());
                                     GuiGraphics.displayItemToolTip(
-                                        new Object[] { xPos - 10, yPos, order.getAsDisplayItem().makeNormalStack(),
-                                            true, list },
-                                        zLevel,
-                                        guiLeft,
-                                        guiTop,
-                                        false);
+                                            new Object[] { xPos - 10, yPos, order.getAsDisplayItem().makeNormalStack(),
+                                                    true, list },
+                                            zLevel,
+                                            guiLeft,
+                                            guiTop,
+                                            false);
                                 }
                             }
                         } else {
@@ -506,13 +506,13 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                                 List<String> list = new ArrayList<>();
                                 list.add(ChatColor.BLUE + "Request ID: " + ChatColor.YELLOW + entry.getKey());
                                 GuiGraphics.displayItemToolTip(
-                                    new Object[] { xPos - 10, yPos,
-                                        entry.getValue().getValue1().getDisplayItem().makeNormalStack(), true,
-                                        list },
-                                    zLevel,
-                                    guiLeft,
-                                    guiTop,
-                                    false);
+                                        new Object[] { xPos - 10, yPos,
+                                                entry.getValue().getValue1().getDisplayItem().makeNormalStack(), true,
+                                                list },
+                                        zLevel,
+                                        guiLeft,
+                                        guiTop,
+                                        false);
                             }
                         }
                     }
@@ -539,8 +539,8 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         }
         integer += (dimension * 10);
         MainProxy.sendPacketToServer(
-            PacketHandler.getPacket(OrdererRefreshRequestPacket.class).setInteger(integer)
-                .setTilePos(_table.container));
+                PacketHandler.getPacket(OrdererRefreshRequestPacket.class).setInteger(integer)
+                        .setTilePos(_table.container));
     }
 
     @Override
@@ -571,9 +571,9 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             Configs.savePopupState();
         } else if (guibutton.id == 13 && itemDisplay.getSelectedItem() != null) {
             MainProxy.sendPacketToServer(
-                PacketHandler.getPacket(RequestComponentPacket.class).setDimension(dimension)
-                    .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
-                    .setTilePos(_table.container));
+                    PacketHandler.getPacket(RequestComponentPacket.class).setDimension(dimension)
+                            .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
+                            .setTilePos(_table.container));
         } else if (guibutton.id == 9) {
             String displayString = "";
             switch (displayOptions) {
@@ -628,18 +628,18 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             setSubGui(new RequestMonitorPopup(_table, orderIdForButton));
         } else if (guibutton.id == 18) {
             MainProxy.sendPacketToServer(
-                PacketHandler.getPacket(DiskRequestConectPacket.class).setPosX(_table.getX()).setPosY(_table.getY())
-                    .setPosZ(_table.getZ()));
+                    PacketHandler.getPacket(DiskRequestConectPacket.class).setPosX(_table.getX()).setPosY(_table.getY())
+                            .setPosZ(_table.getZ()));
             setSubGui(new GuiDiskPopup(this));
         } else if (guibutton.id == 20) {
             itemDisplay.cycle();
         } else if (guibutton.id == 21 || guibutton.id == 22) {
             MainProxy.sendPacketToServer(
-                PacketHandler.getPacket(CraftingCycleRecipe.class).setDown(guibutton.id == 22)
-                    .setTilePos(_table.container));
+                    PacketHandler.getPacket(CraftingCycleRecipe.class).setDown(guibutton.id == 22)
+                            .setTilePos(_table.container));
         } else if (guibutton.id == 30) {
             MainProxy.sendPacketToServer(
-                PacketHandler.getPacket(ClearCraftingGridPacket.class).setTilePos(_table.container));
+                    PacketHandler.getPacket(ClearCraftingGridPacket.class).setTilePos(_table.container));
             _table.cacheRecipe();
         } else if (guibutton.id >= 31 && guibutton.id <= 33) {
             int mult = AMOUNT_CHANGE_MODE[guibutton.id - 31];
@@ -661,8 +661,8 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             list.removeIf(itemIdentifierStack -> itemIdentifierStack.getStackSize() <= 0);
             if (!list.isEmpty()) {
                 MainProxy.sendPacketToServer(
-                    PacketHandler.getPacket(RequestSubmitListPacket.class).setIdentList(list)
-                        .setTilePos(_table.container));
+                        PacketHandler.getPacket(RequestSubmitListPacket.class).setIdentList(list)
+                                .setTilePos(_table.container));
                 refreshItems();
             }
         } else if (guibutton.id == 34) {
@@ -676,7 +676,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             list.add(e.getKey().makeStack(e.getValue() * multiplier));
         }
         MainProxy.sendPacketToServer(
-            PacketHandler.getPacket(RequestSubmitListPacket.class).setIdentList(list).setTilePos(_table.container));
+                PacketHandler.getPacket(RequestSubmitListPacket.class).setIdentList(list).setTilePos(_table.container));
         refreshItems();
     }
 
@@ -701,7 +701,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         }
         GuiGraphics.displayItemToolTip(itemDisplay.getToolTip(), this, zLevel, guiLeft, guiTop);
         Macrobutton.enabled = _table.diskInv.getStackInSlot(0) != null
-            && _table.diskInv.getStackInSlot(0).getItem().equals(LogisticsPipes.LogisticsItemDisk);
+                && _table.diskInv.getStackInSlot(0).getItem().equals(LogisticsPipes.LogisticsItemDisk);
     }
 
     @Override
@@ -710,7 +710,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             return true;
         }
         if (item.tag != null && "IC2".equals(item.getModName())
-            && "itemFluidCell".equals(item.item.getUnlocalizedName())) {
+                && "itemFluidCell".equals(item.item.getUnlocalizedName())) {
             if (item.tag.hasKey("Fluid")) {
                 final NBTTagCompound fluidTag = item.tag.getCompoundTag("Fluid");
                 if (fluidTag.hasKey("FluidName") && fluidTag.hasKey("Amount")) {
@@ -718,8 +718,8 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                     final int fluidAmount = fluidTag.getInteger("Amount");
                     final Fluid fluid = FluidRegistry.getFluid(fluidName);
                     if (isSearched(
-                        fluid.getLocalizedName(new FluidStack(fluid, fluidAmount)).toLowerCase(Locale.US),
-                        search.getContent().toLowerCase(Locale.US))) {
+                            fluid.getLocalizedName(new FluidStack(fluid, fluidAmount)).toLowerCase(Locale.US),
+                            search.getContent().toLowerCase(Locale.US))) {
                         return true;
                     }
                 }
@@ -758,11 +758,8 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         }
 
         MainProxy.sendPacketToServer(
-            PacketHandler.getPacket(RequestSubmitPacket.class)
-                .setDimension(dimension)
-                .setStack(stack)
-                .setTilePos(_table.container)
-        );
+                PacketHandler.getPacket(RequestSubmitPacket.class).setDimension(dimension).setStack(stack)
+                        .setTilePos(_table.container));
 
         refreshItems();
     }
@@ -796,7 +793,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
     }
 
     public void handleRequestAnswer(Collection<IResource> items, boolean error, ISubGuiControler control,
-                                    EntityPlayer player) {
+            EntityPlayer player) {
         while (control.hasSubGui()) {
             control = control.getSubGui();
         }
@@ -808,7 +805,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
     }
 
     public void handleSimulateAnswer(Collection<IResource> used, Collection<IResource> missing,
-                                     ISubGuiControler control, EntityPlayer player) {
+            ISubGuiControler control, EntityPlayer player) {
         while (control.hasSubGui()) {
             control = control.getSubGui();
         }
