@@ -104,16 +104,16 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
 
         if (itemDisplay == null) {
             itemDisplay = new ItemDisplay(
-                    this,
-                    mc.fontRenderer,
-                    this,
-                    this,
-                    guiLeft + 10,
-                    guiTop + 18,
-                    xSize - 20,
-                    ySize - 100,
-                    new int[] { 1, 10, 64, 64 },
-                    true);
+                this,
+                mc.fontRenderer,
+                this,
+                this,
+                guiLeft + 10,
+                guiTop + 18,
+                xSize - 20,
+                ySize - 100,
+                new int[] { 1, 10, 64, 64 },
+                true);
         }
         itemDisplay.reposition(guiLeft + 10, guiTop + 18, xSize - 20, ySize - 100);
     }
@@ -129,7 +129,7 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
 
         String titleText = StringUtils.translate(_title);
         mc.fontRenderer
-                .drawString(titleText, guiLeft + mc.fontRenderer.getStringWidth(titleText) / 2, guiTop + 6, 0x404040);
+            .drawString(titleText, guiLeft + mc.fontRenderer.getStringWidth(titleText) / 2, guiTop + 6, 0x404040);
         itemDisplay.renderPageNumber(right - 47, guiTop + 6);
 
         int popupColor = Color.getValue(Color.GREY);
@@ -137,7 +137,7 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
             popupColor = 0x404040;
         }
         mc.fontRenderer
-                .drawString(StringUtils.translate("gui.requesttable.Popup"), guiLeft + 25, bottom - 56, popupColor);
+            .drawString(StringUtils.translate("gui.requesttable.Popup"), guiLeft + 25, bottom - 56, popupColor);
 
         itemDisplay.renderAmount(xCenter, bottom - 24, getStackAmount());
         // SearchInput
@@ -161,7 +161,7 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
             return true;
         }
         if (item.tag != null && "IC2".equals(item.getModName())
-                && "itemFluidCell".equals(item.item.getUnlocalizedName())) {
+            && "itemFluidCell".equals(item.item.getUnlocalizedName())) {
             if (item.tag.hasKey("Fluid")) {
                 final NBTTagCompound fluidTag = item.tag.getCompoundTag("Fluid");
                 if (fluidTag.hasKey("FluidName") && fluidTag.hasKey("Amount")) {
@@ -169,8 +169,8 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
                     final int fluidAmount = fluidTag.getInteger("Amount");
                     final Fluid fluid = FluidRegistry.getFluid(fluidName);
                     if (isSearched(
-                            fluid.getLocalizedName(new FluidStack(fluid, fluidAmount)).toLowerCase(Locale.US),
-                            search.getContent().toLowerCase(Locale.US))) {
+                        fluid.getLocalizedName(new FluidStack(fluid, fluidAmount)).toLowerCase(Locale.US),
+                        search.getContent().toLowerCase(Locale.US))) {
                         return true;
                     }
                 }
@@ -215,12 +215,12 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
 
     @Override
     public void handleMouseInputSub() {
-        itemDisplay.handleMouse();
+        itemDisplay.handleScroll();
         super.handleMouseInputSub();
     }
 
     public void handleRequestAnswer(Collection<IResource> items, boolean error, ISubGuiControler control,
-            EntityPlayer player) {
+                                    EntityPlayer player) {
         while (control.hasSubGui()) {
             control = control.getSubGui();
         }
@@ -232,7 +232,7 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
     }
 
     public void handleSimulateAnswer(Collection<IResource> used, Collection<IResource> missing,
-            ISubGuiControler control, EntityPlayer player) {
+                                     ISubGuiControler control, EntityPlayer player) {
         while (control.hasSubGui()) {
             control = control.getSubGui();
         }
@@ -243,9 +243,9 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
     protected void actionPerformed(GuiButton guibutton) {
         if (guibutton.id == 0 && itemDisplay.getSelectedItem() != null) {
             MainProxy.sendPacketToServer(
-                    PacketHandler.getPacket(RequestSubmitPacket.class).setDimension(dimension)
-                            .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
-                            .setPosX(xCoord).setPosY(yCoord).setPosZ(zCoord));
+                PacketHandler.getPacket(RequestSubmitPacket.class).setDimension(dimension)
+                    .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
+                    .setPosX(xCoord).setPosY(yCoord).setPosZ(zCoord));
             refreshItems();
         } else if (guibutton.id == 1) {
             itemDisplay.nextPage();
@@ -271,9 +271,9 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
             Configs.savePopupState();
         } else if (guibutton.id == 13 && itemDisplay.getSelectedItem() != null) {
             MainProxy.sendPacketToServer(
-                    PacketHandler.getPacket(RequestComponentPacket.class).setDimension(dimension)
-                            .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
-                            .setPosX(xCoord).setPosY(yCoord).setPosZ(zCoord));
+                PacketHandler.getPacket(RequestComponentPacket.class).setDimension(dimension)
+                    .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
+                    .setPosX(xCoord).setPosY(yCoord).setPosZ(zCoord));
         } else if (guibutton.id == 20) {
             itemDisplay.cycle();
         }

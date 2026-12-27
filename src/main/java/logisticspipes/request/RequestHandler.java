@@ -3,7 +3,6 @@ package logisticspipes.request;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -50,8 +49,8 @@ public class RequestHandler {
             @Override
             public void handleMissingItems(List<IResource> resources) {
                 MainProxy.sendPacketToPlayer(
-                        PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
-                        player);
+                    PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
+                    player);
             }
 
             @Override
@@ -59,8 +58,8 @@ public class RequestHandler {
                 Collection<IResource> coll = new ArrayList<>(1);
                 coll.add(item);
                 MainProxy.sendPacketToPlayer(
-                        PacketHandler.getPacket(MissingItems.class).setItems(coll).setFlag(false),
-                        player);
+                    PacketHandler.getPacket(MissingItems.class).setItems(coll).setFlag(false),
+                    player);
                 if (pipe instanceof IRequestWatcher) {
                     ((IRequestWatcher) pipe).handleOrderList(item, parts);
                 }
@@ -90,44 +89,49 @@ public class RequestHandler {
             }
         });
         MainProxy.sendPacketToPlayer(
-                PacketHandler.getPacket(ComponentList.class).setUsed(usedList).setMissing(missingList),
-                player);
+            PacketHandler.getPacket(ComponentList.class).setUsed(usedList).setMissing(missingList),
+            player);
     }
 
+
     public static void refresh(EntityPlayer player, CoreRoutedPipe pipe, DisplayOptions option) {
-        Map<ItemIdentifier, Integer> _availableItems;
+        Map<ItemIdentifier, Integer> _availableItems =
+            SimpleServiceLocator.logisticsManager
+                .getAvailableItems(pipe.getRouter().getIRoutersByCost());
+
         LinkedList<ItemIdentifier> _craftableItems;
 
-        if (option == DisplayOptions.SupplyOnly || option == DisplayOptions.Both) {
-            _availableItems = SimpleServiceLocator.logisticsManager
-                    .getAvailableItems(pipe.getRouter().getIRoutersByCost());
-        } else {
-            _availableItems = new HashMap<>();
-        }
         if (option == DisplayOptions.CraftOnly || option == DisplayOptions.Both) {
             _craftableItems = SimpleServiceLocator.logisticsManager
-                    .getCraftableItems(pipe.getRouter().getIRoutersByCost());
+                .getCraftableItems(pipe.getRouter().getIRoutersByCost());
         } else {
             _craftableItems = new LinkedList<>();
         }
+
         TreeSet<ItemIdentifierStack> _allItems = new TreeSet<>();
 
-        for (Entry<ItemIdentifier, Integer> item : _availableItems.entrySet()) {
-            ItemIdentifierStack newStack = item.getKey().makeStack(item.getValue());
-            _allItems.add(newStack);
+        if (option == DisplayOptions.SupplyOnly || option == DisplayOptions.Both) {
+            for (Entry<ItemIdentifier, Integer> item : _availableItems.entrySet()) {
+                _allItems.add(item.getKey().makeStack(item.getValue()));
+            }
         }
 
         for (ItemIdentifier item : _craftableItems) {
-            if (_availableItems.containsKey(item)) {
+            if (option == DisplayOptions.Both && _availableItems.containsKey(item)) {
                 continue;
             }
-            _allItems.add(item.makeStack(0));
+
+            int availableCount = _availableItems.getOrDefault(item, 0);
+            _allItems.add(item.makeStack(availableCount));
         }
-        MainProxy.sendPacketToPlayer(PacketHandler.getPacket(OrdererContent.class).setIdentSet(_allItems), player);
+
+        MainProxy.sendPacketToPlayer(
+            PacketHandler.getPacket(OrdererContent.class).setIdentSet(_allItems),
+            player);
     }
 
     public static void requestList(final EntityPlayer player, final List<ItemIdentifierStack> list,
-            final CoreRoutedPipe pipe) {
+                                   final CoreRoutedPipe pipe) {
         if (!pipe.useEnergy(5)) {
             player.addChatMessage(new ChatComponentTranslation("lp.misc.noenergy"));
             return;
@@ -137,8 +141,8 @@ public class RequestHandler {
             @Override
             public void handleMissingItems(List<IResource> resources) {
                 MainProxy.sendPacketToPlayer(
-                        PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
-                        player);
+                    PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
+                    player);
             }
 
             @Override
@@ -147,8 +151,8 @@ public class RequestHandler {
             @Override
             public void handleSucessfullRequestOfList(List<IResource> resources, LinkedLogisticsOrderList parts) {
                 MainProxy.sendPacketToPlayer(
-                        PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(false),
-                        player);
+                    PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(false),
+                    player);
                 if (pipe instanceof IRequestWatcher) {
                     ((IRequestWatcher) pipe).handleOrderList(null, parts);
                 }
@@ -157,7 +161,7 @@ public class RequestHandler {
     }
 
     public static void requestMacrolist(NBTTagCompound itemlist, final CoreRoutedPipe requester,
-            final EntityPlayer player) {
+                                        final EntityPlayer player) {
         if (!requester.useEnergy(5)) {
             player.addChatMessage(new ChatComponentTranslation("lp.misc.noenergy"));
             return;
@@ -171,8 +175,8 @@ public class RequestHandler {
                 itemNBTContent = null;
             }
             ItemIdentifierStack stack = ItemIdentifier
-                    .get(Item.getItemById(itemnbt.getInteger("id")), itemnbt.getInteger("data"), itemNBTContent)
-                    .makeStack(itemnbt.getInteger("amount"));
+                .get(Item.getItemById(itemnbt.getInteger("id")), itemnbt.getInteger("data"), itemNBTContent)
+                .makeStack(itemnbt.getInteger("amount"));
             transaction.add(stack);
         }
         RequestTree.request(transaction, requester, new RequestLog() {
@@ -180,8 +184,8 @@ public class RequestHandler {
             @Override
             public void handleMissingItems(List<IResource> resources) {
                 MainProxy.sendPacketToPlayer(
-                        PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
-                        player);
+                    PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
+                    player);
             }
 
             @Override
@@ -190,8 +194,8 @@ public class RequestHandler {
             @Override
             public void handleSucessfullRequestOfList(List<IResource> resources, LinkedLogisticsOrderList parts) {
                 MainProxy.sendPacketToPlayer(
-                        PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(false),
-                        player);
+                    PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(false),
+                    player);
                 if (requester instanceof IRequestWatcher) {
                     ((IRequestWatcher) requester).handleOrderList(null, parts);
                 }
@@ -200,7 +204,7 @@ public class RequestHandler {
     }
 
     public static Object[] computerRequest(final ItemIdentifierStack makeStack, final CoreRoutedPipe pipe,
-            boolean craftingOnly) {
+                                           boolean craftingOnly) {
 
         EnumSet<ActiveRequestType> requestFlags;
         if (craftingOnly) {
@@ -235,7 +239,7 @@ public class RequestHandler {
     }
 
     public static Object[] computerFluidRequest(final FluidIdentifier fluid, final int amount,
-            final CoreRoutedPipe pipe, final IRequestFluid requester) {
+                                                final CoreRoutedPipe pipe, final IRequestFluid requester) {
 
         if (!pipe.useEnergy(10)) {
             return new Object[] { "NO_POWER" };
@@ -265,39 +269,39 @@ public class RequestHandler {
 
     public static void refreshFluid(EntityPlayer player, CoreRoutedPipe pipe) {
         TreeSet<ItemIdentifierStack> _allItems = SimpleServiceLocator.logisticsFluidManager
-                .getAvailableFluid(pipe.getRouter().getIRoutersByCost());
+            .getAvailableFluid(pipe.getRouter().getIRoutersByCost());
         MainProxy.sendPacketToPlayer(PacketHandler.getPacket(OrdererContent.class).setIdentSet(_allItems), player);
     }
 
     public static void requestFluid(final EntityPlayer player, final ItemIdentifierStack stack, CoreRoutedPipe pipe,
-            IRequestFluid requester) {
+                                    IRequestFluid requester) {
         if (!pipe.useEnergy(10)) {
             player.addChatMessage(new ChatComponentTranslation("lp.misc.noenergy"));
             return;
         }
 
         RequestTree
-                .requestFluid(FluidIdentifier.get(stack.getItem()), stack.getStackSize(), requester, new RequestLog() {
+            .requestFluid(FluidIdentifier.get(stack.getItem()), stack.getStackSize(), requester, new RequestLog() {
 
-                    @Override
-                    public void handleMissingItems(List<IResource> resources) {
-                        MainProxy.sendPacketToPlayer(
-                                PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
-                                player);
-                    }
+                @Override
+                public void handleMissingItems(List<IResource> resources) {
+                    MainProxy.sendPacketToPlayer(
+                        PacketHandler.getPacket(MissingItems.class).setItems(resources).setFlag(true),
+                        player);
+                }
 
-                    @Override
-                    public void handleSucessfullRequestOf(IResource item, LinkedLogisticsOrderList parts) {
-                        Collection<IResource> coll = new ArrayList<>(1);
-                        coll.add(item);
-                        MainProxy.sendPacketToPlayer(
-                                PacketHandler.getPacket(MissingItems.class).setItems(coll).setFlag(false),
-                                player);
-                    }
+                @Override
+                public void handleSucessfullRequestOf(IResource item, LinkedLogisticsOrderList parts) {
+                    Collection<IResource> coll = new ArrayList<>(1);
+                    coll.add(item);
+                    MainProxy.sendPacketToPlayer(
+                        PacketHandler.getPacket(MissingItems.class).setItems(coll).setFlag(false),
+                        player);
+                }
 
-                    @Override
-                    public void handleSucessfullRequestOfList(List<IResource> resources,
-                            LinkedLogisticsOrderList parts) {}
-                });
+                @Override
+                public void handleSucessfullRequestOfList(List<IResource> resources,
+                                                          LinkedLogisticsOrderList parts) {}
+            });
     }
 }

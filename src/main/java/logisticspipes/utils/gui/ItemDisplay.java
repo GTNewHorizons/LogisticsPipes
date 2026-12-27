@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
@@ -35,6 +37,12 @@ import lombok.Getter;
 
 public class ItemDisplay {
 
+    public static final int INPUT_TIMEOUT = 500;
+    public static final int DOUBLE_CLICK_WINDOW = 300;
+    private long lastNumInput;
+    private long lastClick;
+    public Consumer<ItemIdentifierStack> onDoubleClick;
+
     public enum DisplayOption {
         ID,
         ID_DOWN,
@@ -48,6 +56,7 @@ public class ItemDisplay {
     private static final int PANELSIZEX = 20;
     private static final int PANELSIZEY = 20;
 
+    @Getter
     private ItemIdentifierStack selectedItem = null;
     public final LinkedList<ItemIdentifierStack> _allItems = new LinkedList<>();
     private final Map<Pair<Integer, Integer>, ItemIdentifierStack> map = new HashMap<>();
@@ -56,6 +65,7 @@ public class ItemDisplay {
     private int page = 0;
 
     private int maxPage = 0;
+    @Getter
     private int requestCount = 1;
     private Object[] tooltip = null;
     private boolean listbyserver = false;
@@ -72,8 +82,8 @@ public class ItemDisplay {
     private static DisplayOption option = DisplayOption.ID;
 
     public ItemDisplay(IItemSearch search, FontRenderer fontRenderer, LogisticsBaseGuiScreen screen,
-            ISpecialItemRenderer renderer, int left, int top, int width, int height, int[] amountChangeMode,
-            boolean shiftPageChange) {
+                       ISpecialItemRenderer renderer, int left, int top, int width, int height, int[] amountChangeMode,
+                       boolean shiftPageChange) {
         this.search = search;
         this.fontRenderer = fontRenderer;
         this.screen = screen;
@@ -234,7 +244,7 @@ public class ItemDisplay {
             page = maxPage;
         }
         String pageString = String
-                .format(StringUtils.translate("gui.networkstatistics.ItemDisplay"), page + 1, maxPage + 1);
+            .format(StringUtils.translate("gui.networkstatistics.ItemDisplay"), page + 1, maxPage + 1);
         fontRenderer.drawString(pageString, x - fontRenderer.getStringWidth(pageString) / 2, y, 0x404040);
     }
 
@@ -314,6 +324,8 @@ public class ItemDisplay {
             GL11.glDisable(GL11.GL_DEPTH_TEST);
             GL11.glDisable(GL11.GL_LIGHTING);
 
+            boolean first = false;
+
             for (ItemIdentifierStack itemIdentifierStack : _allItems) {
                 ItemIdentifier item = itemIdentifierStack.getItem();
                 if (search != null && !search.itemSearched(item)) {
@@ -326,6 +338,11 @@ public class ItemDisplay {
                 }
                 if (ppi > itemsPerPage * (page + 1)) {
                     break;
+                }
+
+                if (!first && search != null && search.isSearching()) {
+                    this.selectedItem = itemIdentifierStack;
+                    first = true;
                 }
 
                 ItemStack itemstack = itemIdentifierStack.unsafeMakeNormalStack();
@@ -378,7 +395,28 @@ public class ItemDisplay {
         GL11.glPopMatrix();
     }
 
-    public void handleMouse() {
+    private int getAmountIndex(boolean isShift, boolean isControl) {
+        if (!isShift) {
+            return !isControl ? 1 : 2;
+        }
+
+        return isControl ? 3 : 4;
+    }
+
+    public void handleNum(char cNum) {
+        try {
+            if (System.currentTimeMillis() - this.lastNumInput > INPUT_TIMEOUT) {
+                this.requestCount = Math.max(cNum - '0', 1);
+            } else {
+                this.requestCount = Integer.parseInt(Integer.toString(this.requestCount) + cNum);
+            }
+            this.lastNumInput = System.currentTimeMillis();
+        } catch(NumberFormatException ignored) {
+
+        }
+    }
+
+    public void handleScroll() {
         boolean isShift = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
         boolean isControl = Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
         int rawWheel = Mouse.getEventDWheel();
@@ -389,93 +427,30 @@ public class ItemDisplay {
         int wheel = rawWheel > 0 ? 1 : -1;
 
         if (isShift && !isControl && isShiftPageChange()) {
-            if (wheel > 0) {
-                if (!Configs.LOGISTICS_ORDERER_PAGE_INVERTWHEEL) {
-                    prevPage();
-                } else {
-                    nextPage();
-                }
-            } else {
-                if (!Configs.LOGISTICS_ORDERER_PAGE_INVERTWHEEL) {
-                    nextPage();
-                } else {
-                    prevPage();
-                }
+            int wheel2 = Configs.LOGISTICS_ORDERER_PAGE_INVERTWHEEL ? -wheel : wheel;
+
+            if (wheel2 > 0) nextPage();
+            else prevPage();
+
+            return;
+        }
+
+        int index = getAmountIndex(isShift, isControl);
+        int amount = getAmountChangeMode(index);
+
+        boolean increase = (wheel > 0);
+
+        if (Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL)
+            increase = !increase;
+
+        if (increase) {
+            if (index != 1 && requestCount == 1) {
+                requestCount--;
             }
-        } else if (isShift && !isControl) {
-            if (wheel > 0) {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    requestCount = Math.max(1, requestCount - (wheel * getAmountChangeMode(4)));
-                } else {
-                    if (requestCount == 1) {
-                        requestCount -= 1;
-                    }
-                    requestCount += wheel * getAmountChangeMode(4);
-                }
-            } else {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    if (requestCount == 1) {
-                        requestCount -= 1;
-                    }
-                    requestCount -= (wheel * getAmountChangeMode(4));
-                } else {
-                    requestCount = Math.max(1, requestCount + wheel * getAmountChangeMode(4));
-                }
-            }
-        } else if (!isControl) {
-            if (wheel > 0) {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    requestCount = Math.max(1, requestCount - (wheel * getAmountChangeMode(1)));
-                } else {
-                    requestCount += wheel * getAmountChangeMode(1);
-                }
-            } else {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    requestCount -= (wheel * getAmountChangeMode(1));
-                } else {
-                    requestCount = Math.max(1, requestCount + wheel * getAmountChangeMode(1));
-                }
-            }
-        } else if (!isShift) {
-            if (wheel > 0) {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    requestCount = Math.max(1, requestCount - wheel * getAmountChangeMode(2));
-                } else {
-                    if (requestCount == 1) {
-                        requestCount -= 1;
-                    }
-                    requestCount += wheel * getAmountChangeMode(2);
-                }
-            } else {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    if (requestCount == 1) {
-                        requestCount -= 1;
-                    }
-                    requestCount += -wheel * getAmountChangeMode(2);
-                } else {
-                    requestCount = Math.max(1, requestCount + wheel * getAmountChangeMode(2));
-                }
-            }
+
+            requestCount += amount;
         } else {
-            if (wheel > 0) {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    requestCount = Math.max(1, requestCount - wheel * getAmountChangeMode(3));
-                } else {
-                    if (requestCount == 1) {
-                        requestCount -= 1;
-                    }
-                    requestCount += wheel * getAmountChangeMode(3);
-                }
-            } else {
-                if (!Configs.LOGISTICS_ORDERER_COUNT_INVERTWHEEL) {
-                    if (requestCount == 1) {
-                        requestCount -= 1;
-                    }
-                    requestCount += -wheel * getAmountChangeMode(3);
-                } else {
-                    requestCount = Math.max(1, requestCount + wheel * getAmountChangeMode(3));
-                }
-            }
+            requestCount = Math.max(1, requestCount - amount);
         }
     }
 
@@ -528,26 +503,42 @@ public class ItemDisplay {
         requestCount = Math.max(1, requestCount - getAmountChangeMode(i));
     }
 
-    public ItemIdentifierStack getSelectedItem() {
-        return selectedItem;
-    }
-
-    public int getRequestCount() {
-        return requestCount;
-    }
-
     public boolean handleClick(int x, int y, int k) {
         x -= left;
         y -= top;
         if (x < 0 || y < 0 || x > width || y > height) {
             return false;
         }
+
+        requestCount = 1;
+        var prev = selectedItem;
         selectedItem = null;
         for (Entry<Pair<Integer, Integer>, ItemIdentifierStack> entry : map.entrySet()) {
             if (x >= entry.getKey().getValue1() && x < entry.getKey().getValue1() + ItemDisplay.PANELSIZEX
-                    && y >= entry.getKey().getValue2()
-                    && y < entry.getKey().getValue2() + ItemDisplay.PANELSIZEY) {
+                && y >= entry.getKey().getValue2()
+                && y < entry.getKey().getValue2() + ItemDisplay.PANELSIZEY) {
                 selectedItem = entry.getValue();
+
+                if (GuiScreen.isCtrlKeyDown() || GuiScreen.isShiftKeyDown()) {
+                    int index = this.getAmountIndex(GuiScreen.isShiftKeyDown(), GuiScreen.isCtrlKeyDown());
+                    if (index == 3) {
+                        this.requestCount = selectedItem.getStackSize();
+                    } else {
+                        this.requestCount = this.getAmountChangeMode(index == 4 ? 3 : index);
+                    }
+                }
+
+                if (this.onDoubleClick != null && prev == selectedItem) {
+                    if (System.currentTimeMillis() - this.lastClick <= DOUBLE_CLICK_WINDOW) {
+                        this.onDoubleClick.accept(selectedItem);
+                        return true;
+                    }
+                }
+
+                this.lastClick = System.currentTimeMillis();
+
+
+
                 return true;
             }
         }
