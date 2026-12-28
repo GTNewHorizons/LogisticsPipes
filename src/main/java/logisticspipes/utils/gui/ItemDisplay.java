@@ -8,8 +8,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 
-import logisticspipes.request.RequestHandler;
-import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
@@ -28,6 +26,7 @@ import org.lwjgl.opengl.GL12;
 import cpw.mods.fml.client.FMLClientHandler;
 import logisticspipes.config.Configs;
 import logisticspipes.interfaces.ISpecialItemRenderer;
+import logisticspipes.request.RequestHandler;
 import logisticspipes.utils.Color;
 import logisticspipes.utils.item.ItemIdentifier;
 import logisticspipes.utils.item.ItemIdentifierStack;
@@ -36,6 +35,7 @@ import logisticspipes.utils.item.ItemStackRenderer.DisplayAmount;
 import logisticspipes.utils.string.StringUtils;
 import logisticspipes.utils.tuples.Pair;
 import lombok.Getter;
+import lombok.Setter;
 
 public class ItemDisplay {
 
@@ -390,12 +390,11 @@ public class ItemDisplay {
 
                 if (this.typeMap != null && this.typeMap.get(item) == RequestHandler.DisplayStackType.Craftable) {
                     SimpleGraphics.drawStringWithTranslatedShadow(
-                        fontRenderer,
-                        "+",
-                        x + 2 - fontRenderer.getStringWidth("+") / 2,
-                        y + 2 - fontRenderer.FONT_HEIGHT / 2,
-                        Color.WHITE.getValue()
-                    );
+                            fontRenderer,
+                            "+",
+                            x + 2 - fontRenderer.getStringWidth("+") / 2,
+                            y + 2 - fontRenderer.FONT_HEIGHT / 2,
+                            Color.WHITE.getValue());
                 }
 
                 x += panelxSize;

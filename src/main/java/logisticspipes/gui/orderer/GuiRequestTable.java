@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import logisticspipes.request.RequestHandler;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -45,6 +44,7 @@ import logisticspipes.network.packets.orderer.RequestSubmitListPacket;
 import logisticspipes.network.packets.orderer.RequestSubmitPacket;
 import logisticspipes.pipes.PipeBlockRequestTable;
 import logisticspipes.proxy.MainProxy;
+import logisticspipes.request.RequestHandler;
 import logisticspipes.request.resources.IResource;
 import logisticspipes.routing.order.IOrderInfoProvider;
 import logisticspipes.routing.order.LinkedLogisticsOrderList;
@@ -685,7 +685,8 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         return 64;
     }
 
-    public void handlePacket(Collection<ItemIdentifierStack> allItems, Map<ItemIdentifier, RequestHandler.DisplayStackType> typeMap) {
+    public void handlePacket(Collection<ItemIdentifierStack> allItems,
+            Map<ItemIdentifier, RequestHandler.DisplayStackType> typeMap) {
         itemDisplay.setItemList(allItems);
         itemDisplay.setTypeMap(typeMap);
     }

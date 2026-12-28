@@ -1,23 +1,23 @@
 package logisticspipes.network.packets.orderer;
 
-import logisticspipes.network.LPDataInputStream;
-import logisticspipes.network.LPDataOutputStream;
-import logisticspipes.request.RequestHandler;
-import logisticspipes.utils.item.ItemIdentifier;
-import logisticspipes.utils.item.ItemIdentifierStack;
-import lombok.Setter;
-import lombok.experimental.Accessors;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.TreeSet;
+
 import net.minecraft.entity.player.EntityPlayer;
 
 import cpw.mods.fml.client.FMLClientHandler;
 import logisticspipes.gui.orderer.GuiOrderer;
 import logisticspipes.gui.orderer.GuiRequestTable;
+import logisticspipes.network.LPDataInputStream;
+import logisticspipes.network.LPDataOutputStream;
 import logisticspipes.network.abstractpackets.ModernPacket;
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.TreeSet;
+import logisticspipes.request.RequestHandler;
+import logisticspipes.utils.item.ItemIdentifier;
+import logisticspipes.utils.item.ItemIdentifierStack;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class OrdererContent extends ModernPacket {
@@ -79,9 +79,11 @@ public class OrdererContent extends ModernPacket {
     @Override
     public void processPacket(EntityPlayer player) {
         if (FMLClientHandler.instance().getClient().currentScreen instanceof GuiOrderer) {
-            ((GuiOrderer) FMLClientHandler.instance().getClient().currentScreen).handlePacket(this.identList, this.typeMap);
+            ((GuiOrderer) FMLClientHandler.instance().getClient().currentScreen)
+                    .handlePacket(this.identList, this.typeMap);
         } else if (FMLClientHandler.instance().getClient().currentScreen instanceof GuiRequestTable) {
-            ((GuiRequestTable) FMLClientHandler.instance().getClient().currentScreen).handlePacket(this.identList, this.typeMap);
+            ((GuiRequestTable) FMLClientHandler.instance().getClient().currentScreen)
+                    .handlePacket(this.identList, this.typeMap);
         }
     }
 }

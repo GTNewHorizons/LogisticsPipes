@@ -88,14 +88,16 @@ public class RequestHandler {
     }
 
     public enum DisplayStackType {
-        Craftable, Normal;
+
+        Craftable,
+        Normal;
 
         public static DisplayStackType fromByte(byte b) {
             return b == 0 ? Normal : Craftable;
         }
 
         public byte toByte() {
-            return (byte)(this == Normal ? 0 : 1);
+            return (byte) (this == Normal ? 0 : 1);
         }
     }
 
@@ -104,7 +106,7 @@ public class RequestHandler {
                 .getAvailableItems(pipe.getRouter().getIRoutersByCost());
 
         LinkedList<ItemIdentifier> craftableItems = SimpleServiceLocator.logisticsManager
-            .getCraftableItems(pipe.getRouter().getIRoutersByCost());
+                .getCraftableItems(pipe.getRouter().getIRoutersByCost());
 
         TreeSet<ItemIdentifierStack> allItems = new TreeSet<>();
         HashMap<ItemIdentifier, DisplayStackType> typeMap = new HashMap<>();
