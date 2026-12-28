@@ -14,6 +14,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 
 import codechicken.lib.gui.GuiDraw;
+import codechicken.nei.LayoutManager;
 import codechicken.nei.api.ItemInfo;
 import codechicken.nei.guihook.GuiContainerManager;
 import codechicken.nei.guihook.IContainerTooltipHandler;
@@ -73,6 +74,28 @@ public class NEIProxy implements INEIProxy {
     public List<String> getItemToolTip(ItemStack stack, EntityPlayer thePlayer, boolean advancedItemTooltips,
             GuiContainer screen) {
         return GuiContainerManager.itemDisplayNameMultiline(stack, screen, true);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void setSearchText(String text) {
+        LayoutManager.searchField.setText(text);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public String getSearchText() {
+        return LayoutManager.searchField.text();
+    }
+
+    @Override
+    public boolean existsSearchField() {
+        return LayoutManager.searchField != null;
+    }
+
+    @Override
+    public boolean testSearchFilter(ItemStack itemStack) {
+        return LayoutManager.searchField.getFilter().matches(itemStack);
     }
 
     @Override

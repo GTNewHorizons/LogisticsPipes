@@ -19,6 +19,7 @@ public class Configs {
     private static Configuration CONFIGURATION;
 
     // Configrables
+    public static boolean SYNC_NEI = true;
     public static int LOGISTICS_DETECTION_LENGTH = 50;
     public static int LOGISTICS_DETECTION_COUNT = 100;
     public static int LOGISTICS_DETECTION_FREQUENCY = 20 * 30;
@@ -77,6 +78,13 @@ public class Configs {
                 || Configs.CONFIGURATION.hasCategory("logisticsPipe.id")) {
             throw new RuntimeException("Old config, please remove it and manually reconfigure LogisticPipes");
         }
+
+        Configs.SYNC_NEI = Configs.CONFIGURATION.get(
+            Configuration.CATEGORY_GENERAL,
+            "syncNei",
+            Configs.SYNC_NEI,
+            "Whether to sync the logistics pipes request table search bar with the NEI one"
+        ).getBoolean();
 
         Configs.LOGISTICS_DETECTION_LENGTH = Configs.CONFIGURATION
                 .get(

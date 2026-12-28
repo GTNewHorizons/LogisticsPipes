@@ -26,6 +26,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
+import cpw.mods.fml.common.Loader;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.config.Configs;
 import logisticspipes.gui.popup.GuiDiskPopup;
@@ -44,6 +45,7 @@ import logisticspipes.network.packets.orderer.RequestSubmitListPacket;
 import logisticspipes.network.packets.orderer.RequestSubmitPacket;
 import logisticspipes.pipes.PipeBlockRequestTable;
 import logisticspipes.proxy.MainProxy;
+import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.request.RequestHandler;
 import logisticspipes.request.resources.IResource;
 import logisticspipes.routing.order.IOrderInfoProvider;
@@ -712,6 +714,11 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         if (search.isEmpty()) {
             return true;
         }
+
+        if (Loader.isModLoaded("NotEnoughItems") && SimpleServiceLocator.neiProxy.existsSearchField()) {
+            return SimpleServiceLocator.neiProxy.testSearchFilter(item.makeNormalStack(1));
+        }
+
         if (item.tag != null && "IC2".equals(item.getModName())
                 && "itemFluidCell".equals(item.item.getUnlocalizedName())) {
             if (item.tag.hasKey("Fluid")) {
@@ -856,6 +863,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             // Track everything except Escape when in search bar
             if (i == Keyboard.KEY_ESCAPE || !search.handleKey(c, i)) {
                 super.keyTyped(c, i);
+            } else {
+                if (Loader.isModLoaded("NotEnoughItems") && Configs.SYNC_NEI) {
+                    SimpleServiceLocator.neiProxy.setSearchText(search.text());
+                }
             }
         }
     }

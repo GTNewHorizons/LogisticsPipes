@@ -24,4 +24,14 @@ public interface INEIProxy {
     @SideOnly(Side.CLIENT)
     List<String> getItemToolTip(ItemStack var22, EntityPlayer thePlayer, boolean advancedItemTooltips,
             GuiContainer screen);
+
+    @SideOnly(Side.CLIENT)
+    void setSearchText(String text);
+
+    @SideOnly(Side.CLIENT)
+    public String getSearchText();
+
+    boolean existsSearchField();
+
+    boolean testSearchFilter(ItemStack itemStack);
 }
