@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 
+import logisticspipes.request.RequestHandler;
+import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
@@ -59,6 +61,8 @@ public class ItemDisplay {
     @Getter
     private ItemIdentifierStack selectedItem = null;
     public final LinkedList<ItemIdentifierStack> _allItems = new LinkedList<>();
+    @Setter
+    private Map<ItemIdentifier, RequestHandler.DisplayStackType> typeMap;
     private final Map<Pair<Integer, Integer>, ItemIdentifierStack> map = new HashMap<>();
 
     @Getter
@@ -328,6 +332,7 @@ public class ItemDisplay {
 
             for (ItemIdentifierStack itemIdentifierStack : _allItems) {
                 ItemIdentifier item = itemIdentifierStack.getItem();
+
                 if (search != null && !search.itemSearched(item)) {
                     continue;
                 }
@@ -382,6 +387,16 @@ public class ItemDisplay {
                 ItemStackRenderer itemstackRenderer = new ItemStackRenderer(x, y, 100.0F, true, false, true);
                 itemstackRenderer.setItemIdentifierStack(itemIdentifierStack).setDisplayAmount(DisplayAmount.HIDE_ONE);
                 itemstackRenderer.renderInGui();
+
+                if (this.typeMap != null && this.typeMap.get(item) == RequestHandler.DisplayStackType.Craftable) {
+                    SimpleGraphics.drawStringWithTranslatedShadow(
+                        fontRenderer,
+                        "+",
+                        x + 2 - fontRenderer.getStringWidth("+") / 2,
+                        y + 2 - fontRenderer.FONT_HEIGHT / 2,
+                        Color.WHITE.getValue()
+                    );
+                }
 
                 x += panelxSize;
                 if (x > width) {
@@ -521,7 +536,7 @@ public class ItemDisplay {
                 if (GuiScreen.isCtrlKeyDown() || GuiScreen.isShiftKeyDown()) {
                     int index = this.getAmountIndex(GuiScreen.isShiftKeyDown(), GuiScreen.isCtrlKeyDown());
                     if (index == 3) {
-                        this.requestCount = selectedItem.getStackSize();
+                        this.requestCount = Math.max(selectedItem.getStackSize(), 1);
                     } else {
                         this.requestCount = this.getAmountChangeMode(index == 4 ? 3 : index);
                     }

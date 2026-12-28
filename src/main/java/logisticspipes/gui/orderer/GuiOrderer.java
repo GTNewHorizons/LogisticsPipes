@@ -9,6 +9,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import logisticspipes.request.RequestHandler;
+import logisticspipes.utils.item.ItemIdentifierStack;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -40,7 +42,6 @@ import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
 import logisticspipes.utils.gui.SearchBar;
 import logisticspipes.utils.gui.SmallGuiButton;
 import logisticspipes.utils.item.ItemIdentifier;
-import logisticspipes.utils.item.ItemIdentifierStack;
 import logisticspipes.utils.string.StringUtils;
 
 public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItemSearch, ISpecialItemRenderer {
@@ -75,8 +76,9 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
 
     public abstract void refreshItems();
 
-    public void handlePacket(Collection<ItemIdentifierStack> allItems) {
+    public void handlePacket(Collection<ItemIdentifierStack> allItems, Map<ItemIdentifier, RequestHandler.DisplayStackType> typeMap) {
         itemDisplay.setItemList(allItems);
+        itemDisplay.setTypeMap(typeMap);
     }
 
     @Override

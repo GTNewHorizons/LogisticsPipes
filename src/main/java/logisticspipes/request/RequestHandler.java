@@ -1,13 +1,7 @@
 package logisticspipes.request;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.EnumSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.TreeSet;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -93,37 +87,54 @@ public class RequestHandler {
                 player);
     }
 
+    public enum DisplayStackType {
+        Craftable, Normal;
+
+        public static DisplayStackType fromByte(byte b) {
+            return b == 0 ? Normal : Craftable;
+        }
+
+        public byte toByte() {
+            return (byte)(this == Normal ? 0 : 1);
+        }
+    }
+
     public static void refresh(EntityPlayer player, CoreRoutedPipe pipe, DisplayOptions option) {
-        Map<ItemIdentifier, Integer> _availableItems = SimpleServiceLocator.logisticsManager
+        Map<ItemIdentifier, Integer> availableItems = SimpleServiceLocator.logisticsManager
                 .getAvailableItems(pipe.getRouter().getIRoutersByCost());
 
-        LinkedList<ItemIdentifier> _craftableItems;
+        LinkedList<ItemIdentifier> craftableItems = SimpleServiceLocator.logisticsManager
+            .getCraftableItems(pipe.getRouter().getIRoutersByCost());
 
-        if (option == DisplayOptions.CraftOnly || option == DisplayOptions.Both) {
-            _craftableItems = SimpleServiceLocator.logisticsManager
-                    .getCraftableItems(pipe.getRouter().getIRoutersByCost());
-        } else {
-            _craftableItems = new LinkedList<>();
+        TreeSet<ItemIdentifierStack> allItems = new TreeSet<>();
+        HashMap<ItemIdentifier, DisplayStackType> typeMap = new HashMap<>();
+
+        for (ItemIdentifier craftableItem : craftableItems) {
+            typeMap.put(craftableItem, DisplayStackType.Craftable);
         }
-
-        TreeSet<ItemIdentifierStack> _allItems = new TreeSet<>();
 
         if (option == DisplayOptions.SupplyOnly || option == DisplayOptions.Both) {
-            for (Entry<ItemIdentifier, Integer> item : _availableItems.entrySet()) {
-                _allItems.add(item.getKey().makeStack(item.getValue()));
+            for (Entry<ItemIdentifier, Integer> item : availableItems.entrySet()) {
+                typeMap.putIfAbsent(item.getKey(), DisplayStackType.Normal);
+                allItems.add(item.getKey().makeStack(item.getValue()));
             }
         }
 
-        for (ItemIdentifier item : _craftableItems) {
-            if (option == DisplayOptions.Both && _availableItems.containsKey(item)) {
-                continue;
-            }
+        if (option != DisplayOptions.SupplyOnly) {
+            for (ItemIdentifier item : craftableItems) {
+                if (option == DisplayOptions.Both && availableItems.containsKey(item)) {
+                    continue;
+                }
 
-            int availableCount = _availableItems.getOrDefault(item, 0);
-            _allItems.add(item.makeStack(availableCount));
+                int availableCount = availableItems.getOrDefault(item, 0);
+                allItems.add(item.makeStack(availableCount));
+            }
         }
 
-        MainProxy.sendPacketToPlayer(PacketHandler.getPacket(OrdererContent.class).setIdentSet(_allItems), player);
+        var packet = PacketHandler.getPacket(OrdererContent.class);
+        packet.setIdentSet(allItems);
+        packet.setTypeMap(typeMap);
+        MainProxy.sendPacketToPlayer(packet, player);
     }
 
     public static void requestList(final EntityPlayer player, final List<ItemIdentifierStack> list,
