@@ -78,6 +78,8 @@ public class CCObjectWrapper {
             } else {
                 wrapped = new CCItemIdentifierInventory((ItemIdentifierInventory) input);
             }
+        } else if (input instanceof IResource) {
+            wrapped = CCObjectWrapper.specialMappings.get(IResource.class).getTypeFor(input);
         }
         CCWrapperInformation info = CCObjectWrapper.getWrapperInformation(wrapped.getClass());
         if (!info.isCCType) {
