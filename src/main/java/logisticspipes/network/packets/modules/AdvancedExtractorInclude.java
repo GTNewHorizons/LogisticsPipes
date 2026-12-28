@@ -4,9 +4,10 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.modules.ModuleAdvancedExtractor;
 import logisticspipes.network.abstractpackets.BooleanModuleCoordinatesPacket;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class AdvancedExtractorInclude extends BooleanModuleCoordinatesPacket {
+public class AdvancedExtractorInclude extends BooleanModuleCoordinatesPacket implements ClientboundPacket {
 
     public AdvancedExtractorInclude(int id) {
         super(id);

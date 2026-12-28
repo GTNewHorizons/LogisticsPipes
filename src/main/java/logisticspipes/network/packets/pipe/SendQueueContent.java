@@ -3,11 +3,12 @@ package logisticspipes.network.packets.pipe;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.interfaces.ISendQueueContentRecieiver;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.InventoryModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 
-public class SendQueueContent extends InventoryModuleCoordinatesPacket {
+public class SendQueueContent extends InventoryModuleCoordinatesPacket implements ClientboundPacket {
 
     public SendQueueContent(int id) {
         super(id);

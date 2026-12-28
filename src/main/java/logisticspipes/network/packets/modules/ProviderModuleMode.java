@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import logisticspipes.modules.ModuleProvider;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.abstractpackets.ModuleCoordinatesPacket;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class ProviderModuleMode extends ModuleCoordinatesPacket {
+public class ProviderModuleMode extends ModuleCoordinatesPacket implements ClientboundPacket {
 
     @Getter
     @Setter
