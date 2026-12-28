@@ -3,10 +3,11 @@ package logisticspipes.network.packets.pipe;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.modules.ModuleCrafter;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class CraftingPriority extends IntegerModuleCoordinatesPacket {
+public class CraftingPriority extends IntegerModuleCoordinatesPacket implements ClientboundPacket {
 
     public CraftingPriority(int id) {
         super(id);

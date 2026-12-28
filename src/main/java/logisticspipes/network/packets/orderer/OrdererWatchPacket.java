@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import logisticspipes.interfaces.IRequestWatcher;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
@@ -17,7 +18,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class OrdererWatchPacket extends IntegerCoordinatesPacket {
+public class OrdererWatchPacket extends IntegerCoordinatesPacket implements ClientboundPacket {
 
     @Getter
     @Setter

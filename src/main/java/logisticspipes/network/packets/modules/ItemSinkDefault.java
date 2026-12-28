@@ -4,9 +4,10 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.modules.ModuleItemSink;
 import logisticspipes.network.abstractpackets.BooleanModuleCoordinatesPacket;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class ItemSinkDefault extends BooleanModuleCoordinatesPacket {
+public class ItemSinkDefault extends BooleanModuleCoordinatesPacket implements ClientboundPacket {
 
     public ItemSinkDefault(int id) {
         super(id);
