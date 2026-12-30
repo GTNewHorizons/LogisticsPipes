@@ -334,9 +334,8 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
         if (_cachedAdjacentInventories != null) {
             return _cachedAdjacentInventories;
         }
-        WorldUtil worldUtil = new WorldUtil(getWorld(), getX(), getY(), getZ());
         LinkedList<IInventory> adjacent = new LinkedList<>();
-        for (AdjacentTile tile : worldUtil.getAdjacentTileEntities(true)) {
+        for (AdjacentTile tile : getAvailableConnectedEntities()) {
             if (!(tile.tile instanceof IInventory)) {
                 continue;
             }
@@ -419,6 +418,7 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
 
         if (isNthTick(200)) {
             getCacheHolder().trigger(null);
+            clearCache();
         }
 
         // from BaseRoutingLogic
@@ -1006,6 +1006,20 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
         WorldUtil world = new WorldUtil(getWorld(), getX(), getY(), getZ());
         List<AdjacentTile> adjacent = world.getAdjacentTileEntities(true);
         adjacent.removeIf(tile -> !MainProxy.checkPipesConnections(container, tile.tile, tile.orientation));
+        return adjacent;
+    }
+
+    /**
+     * Same as {@link #getConnectedEntities()}, but only with what is currently available and without loading anything.
+     */
+    public List<AdjacentTile> getAvailableConnectedEntities() {
+        List<AdjacentTile> adjacent = new ArrayList<>(6);
+        for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+            TileEntity tile = container.getTile(dir);
+            if (MainProxy.checkPipesConnections(container, tile, dir)) {
+                adjacent.add(new AdjacentTile(tile, dir));
+            }
+        }
         return adjacent;
     }
 

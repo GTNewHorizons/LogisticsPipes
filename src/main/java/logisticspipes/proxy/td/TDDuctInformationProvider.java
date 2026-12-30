@@ -69,6 +69,11 @@ public class TDDuctInformationProvider implements IPipeInformationProvider, IRou
     }
 
     @Override
+    public boolean isReadyForItems() {
+        return duct.internalGrid != null;
+    }
+
+    @Override
     public boolean isRoutingPipe() {
         return false;
     }
