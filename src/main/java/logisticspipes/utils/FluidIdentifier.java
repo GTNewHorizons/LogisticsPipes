@@ -2,7 +2,6 @@ package logisticspipes.utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -20,6 +19,8 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.fluids.IFluidTank;
 
+import com.google.common.collect.MapMaker;
+
 import logisticspipes.asm.addinfo.IAddInfo;
 import logisticspipes.asm.addinfo.IAddInfoProvider;
 import logisticspipes.proxy.SimpleServiceLocator;
@@ -36,10 +37,11 @@ public class FluidIdentifier implements ILPCCTypeHolder {
     private static final Lock wlock = FluidIdentifier.dblock.writeLock();
 
     // map uniqueID -> FluidIdentifier
-    private static final HashMap<Integer, FluidIdentifier> _fluidIdentifierIdCache = new HashMap<>(256, 0.5f);
+    private static final Map<Integer, FluidIdentifier> _fluidIdentifierIdCache = new MapMaker().concurrencyLevel(1)
+            .weakValues().makeMap();
 
-    // for fluids with tags, map fluidID -> map tag -> FluidIdentifier
-    private static final ArrayList<HashMap<FinalNBTTagCompound, FluidIdentifier>> _fluidIdentifierTagCache = new ArrayList<>(
+    // for fluids with tags, map fluidID -> map tag -> FluidIdentifier, unused identifiers are released
+    private static final ArrayList<Map<FinalNBTTagCompound, FluidIdentifier>> _fluidIdentifierTagCache = new ArrayList<>(
             256);
 
     // for fluids without tags, map fluidID -> FluidIdentifier
@@ -97,7 +99,7 @@ public class FluidIdentifier implements ILPCCTypeHolder {
         } else {
             FluidIdentifier.rlock.lock();
             if (fluidID < FluidIdentifier._fluidIdentifierTagCache.size()) {
-                HashMap<FinalNBTTagCompound, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
+                Map<FinalNBTTagCompound, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
                         .get(fluidID);
                 if (fluidNBTList != null) {
                     FinalNBTTagCompound tagwithfixedname = new FinalNBTTagCompound(tag);
@@ -111,7 +113,7 @@ public class FluidIdentifier implements ILPCCTypeHolder {
             FluidIdentifier.rlock.unlock();
             FluidIdentifier.wlock.lock();
             if (fluidID < FluidIdentifier._fluidIdentifierTagCache.size()) {
-                HashMap<FinalNBTTagCompound, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
+                Map<FinalNBTTagCompound, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
                         .get(fluidID);
                 if (fluidNBTList != null) {
                     FinalNBTTagCompound tagwithfixedname = new FinalNBTTagCompound(tag);
@@ -125,10 +127,10 @@ public class FluidIdentifier implements ILPCCTypeHolder {
             while (FluidIdentifier._fluidIdentifierTagCache.size() <= fluidID) {
                 FluidIdentifier._fluidIdentifierTagCache.add(null);
             }
-            HashMap<FinalNBTTagCompound, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
+            Map<FinalNBTTagCompound, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
                     .get(fluidID);
             if (fluidNBTList == null) {
-                fluidNBTList = new HashMap<>(16, 0.5f);
+                fluidNBTList = new MapMaker().concurrencyLevel(1).weakValues().makeMap();
                 FluidIdentifier._fluidIdentifierTagCache.set(fluidID, fluidNBTList);
             }
             FinalNBTTagCompound finaltag = new FinalNBTTagCompound((NBTTagCompound) tag.copy());

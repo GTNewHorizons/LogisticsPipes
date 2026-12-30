@@ -11,6 +11,7 @@ import logisticspipes.network.abstractpackets.CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.PipeLogisticsChassi;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.utils.PlayerAccess;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -41,7 +42,7 @@ public class ChassisGUI extends CoordinatesPacket {
     @Override
     public void processPacket(EntityPlayer player) {
         final LogisticsTileGenericPipe pipe = getPipe(player.worldObj);
-        if (pipe == null || !(pipe.pipe instanceof PipeLogisticsChassi)) {
+        if (!PlayerAccess.canOpenGui(player, pipe) || !(pipe.pipe instanceof PipeLogisticsChassi)) {
             return;
         }
 

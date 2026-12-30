@@ -11,6 +11,7 @@ import logisticspipes.network.guis.module.inhand.ExtractorModuleInHand;
 import logisticspipes.network.guis.module.inpipe.ExtractorModuleSlot;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.utils.PlayerAccess;
 import logisticspipes.utils.gui.DummyModuleContainer;
 
 public class AdvancedExtractorSneakyGuiPacket extends ModuleCoordinatesPacket {
@@ -37,10 +38,7 @@ public class AdvancedExtractorSneakyGuiPacket extends ModuleCoordinatesPacket {
             return;
         }
         final LogisticsTileGenericPipe pipe = this.getPipe(player.worldObj);
-        if (pipe == null) {
-            return;
-        }
-        if (!(pipe.pipe instanceof CoreRoutedPipe)) {
+        if (!PlayerAccess.canOpenGui(player, pipe)) {
             return;
         }
         final CoreRoutedPipe piperouted = (CoreRoutedPipe) pipe.pipe;

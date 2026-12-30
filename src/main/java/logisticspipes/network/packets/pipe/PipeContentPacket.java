@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.transport.LPTravelingItem;
 import logisticspipes.transport.LPTravelingItem.LPTravelingItemClient;
@@ -17,7 +18,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class PipeContentPacket extends ModernPacket {
+public class PipeContentPacket extends ModernPacket implements ClientboundPacket {
 
     public PipeContentPacket(int id) {
         super(id);

@@ -11,6 +11,7 @@ import logisticspipes.modules.ModuleActiveSupplier.PatternMode;
 import logisticspipes.modules.ModuleActiveSupplier.SupplyMode;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerModuleCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import lombok.Getter;
@@ -18,7 +19,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class SupplierPipeMode extends IntegerModuleCoordinatesPacket {
+public class SupplierPipeMode extends IntegerModuleCoordinatesPacket implements ClientboundPacket {
 
     @Getter
     @Setter

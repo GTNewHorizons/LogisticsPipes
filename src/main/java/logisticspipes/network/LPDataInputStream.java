@@ -38,12 +38,26 @@ import logisticspipes.utils.tuples.LPPosition;
 
 public class LPDataInputStream extends DataInputStream {
 
+    // Same limit as vanilla item stacks in packets
+    private static final long MAX_NBT_SIZE = 2097152L;
+
     public LPDataInputStream(byte[] inputBytes) {
         super(new ByteArrayInputStream(inputBytes));
     }
 
     public LPDataInputStream(ByteBuf inputBytes) {
         super(new ByteBufInputStream(inputBytes));
+    }
+
+    /**
+     * Reads the number of elements that follow. Every element takes at least one byte.
+     */
+    public int readLength() throws IOException {
+        int length = readInt();
+        if (length < 0 || length > available()) {
+            throw new IOException("Invalid length " + length);
+        }
+        return length;
     }
 
     public ForgeDirection readForgeDirection() throws IOException {
@@ -136,7 +150,7 @@ public class LPDataInputStream extends DataInputStream {
         } else {
             byte[] array = new byte[legth];
             this.readFully(array);
-            return CompressedStreamTools.func_152457_a(array, new NBTSizeTracker(Long.MAX_VALUE));
+            return CompressedStreamTools.func_152457_a(array, new NBTSizeTracker(MAX_NBT_SIZE));
         }
     }
 
@@ -150,7 +164,7 @@ public class LPDataInputStream extends DataInputStream {
     }
 
     public int[] readIntegerArray() throws IOException {
-        int[] array = new int[readInt()];
+        int[] array = new int[readLength()];
         for (int i = 0; i < array.length; i++) {
             array[i] = readInt();
         }
@@ -195,7 +209,7 @@ public class LPDataInputStream extends DataInputStream {
     }
 
     public <T> List<T> readList(IReadListObject<T> handler) throws IOException {
-        int size = readInt();
+        int size = readLength();
         List<T> list = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             list.add(handler.readObject(this));
@@ -241,10 +255,8 @@ public class LPDataInputStream extends DataInputStream {
     }
 
     public byte[] readByteArray() throws IOException {
-        byte[] array = new byte[readInt()];
-        for (int i = 0; i < array.length; i++) {
-            array[i] = readByte();
-        }
+        byte[] array = new byte[readLength()];
+        readFully(array);
         return array;
     }
 
@@ -254,7 +266,7 @@ public class LPDataInputStream extends DataInputStream {
     }
 
     public long[] readLongArray() throws IOException {
-        long[] array = new long[readInt()];
+        long[] array = new long[readLength()];
         for (int i = 0; i < array.length; i++) {
             array[i] = readLong();
         }

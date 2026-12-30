@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.request.resources.IResource;
@@ -16,7 +17,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class MissingItems extends ModernPacket {
+public class MissingItems extends ModernPacket implements ClientboundPacket {
 
     @Getter
     @Setter

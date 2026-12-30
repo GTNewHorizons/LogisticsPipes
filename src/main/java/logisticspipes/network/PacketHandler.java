@@ -20,6 +20,7 @@ import com.google.common.reflect.ClassPath.ClassInfo;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.internal.FMLProxyPacket;
+import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler.Sharable;
@@ -141,6 +142,9 @@ public class PacketHandler extends MessageToMessageCodec<FMLProxyPacket, ModernP
         ByteBuf payload = msg.payload();
         int packetID = payload.readShort();
         final ModernPacket packet = PacketHandler.packetlist.get(packetID).template();
+        if (!isValidDirection(packet, ctx.channel().attr(NetworkRegistry.CHANNEL_SOURCE).get() == Side.CLIENT)) {
+            return;
+        }
         packet.setDebugId(payload.readInt());
         ctx.attr(PacketHandler.INBOUNDPACKETTRACKER).get().set(new WeakReference<>(msg));
         packet.readData(new LPDataInputStream(payload.slice()));
@@ -165,22 +169,22 @@ public class PacketHandler extends MessageToMessageCodec<FMLProxyPacket, ModernP
         }
         final int packetID = data.readShort();
         final ModernPacket packet = PacketHandler.packetlist.get(packetID).template();
+        if (!isValidDirection(packet, MainProxy.isClient(player.worldObj))) {
+            return;
+        }
         packet.setDebugId(data.readInt());
         packet.readData(data);
         PacketHandler.onPacketData(packet, player);
     }
 
     /**
-     * @return false if the packet was sent in the wrong direction and must not be processed
+     * @return false if the packet was sent in the wrong direction and must not be read
      */
-    static boolean isValidDirection(ModernPacket packet, EntityPlayer player) {
-        return !(packet instanceof ClientboundPacket) || MainProxy.isClient(player.worldObj);
+    private static boolean isValidDirection(ModernPacket packet, boolean isClient) {
+        return isClient || !(packet instanceof ClientboundPacket);
     }
 
     private static void onPacketData(ModernPacket packet, final EntityPlayer player) {
-        if (!isValidDirection(packet, player)) {
-            return;
-        }
         try {
             packet.processPacket(player);
             if (LPConstants.DEBUG) {

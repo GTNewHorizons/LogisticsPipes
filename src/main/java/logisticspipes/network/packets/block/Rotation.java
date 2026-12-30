@@ -4,10 +4,11 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import cpw.mods.fml.client.FMLClientHandler;
 import logisticspipes.interfaces.IRotationProvider;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class Rotation extends IntegerCoordinatesPacket {
+public class Rotation extends IntegerCoordinatesPacket implements ClientboundPacket {
 
     public Rotation(int id) {
         super(id);

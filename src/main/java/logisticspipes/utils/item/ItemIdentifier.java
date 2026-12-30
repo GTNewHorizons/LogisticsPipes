@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -37,6 +36,8 @@ import net.minecraft.nbt.NBTTagLong;
 import net.minecraft.nbt.NBTTagShort;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.world.World;
+
+import com.google.common.collect.MapMaker;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier;
@@ -91,77 +92,13 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
     // remember itemId/damage/tag so we can find GCed ItemIdentifiers
     private static class IDReference extends WeakReference<ItemIdentifier> {
 
+        private final ItemKey key;
         private final int uniqueID;
 
         IDReference(ItemKey k, int u, ItemIdentifier id) {
             super(id, ItemIdentifier.keyRefQueue);
+            key = k;
             uniqueID = u;
-        }
-    }
-
-    private interface IDamagedIdentifierHolder {
-
-        ItemIdentifier get(int damage);
-
-        void set(int damage, ItemIdentifier ret);
-
-        void ensureCapacity(int damage);
-    }
-
-    private static class MapDamagedItentifierHolder implements IDamagedIdentifierHolder {
-
-        private final ConcurrentHashMap<Integer, ItemIdentifier> holder;
-
-        public MapDamagedItentifierHolder() {
-            holder = new ConcurrentHashMap<>(4096, 0.5f, 1);
-        }
-
-        @Override
-        public ItemIdentifier get(int damage) {
-            return holder.get(damage);
-        }
-
-        @Override
-        public void set(int damage, ItemIdentifier item) {
-            holder.put(damage, item);
-        }
-
-        @Override
-        public void ensureCapacity(int damage) {}
-    }
-
-    private static class ArrayDamagedItentifierHolder implements IDamagedIdentifierHolder {
-
-        private AtomicReferenceArray<ItemIdentifier> holder;
-
-        public ArrayDamagedItentifierHolder(int damage) {
-            // round to the nearest superior power of 2
-            holder = new AtomicReferenceArray<>(getArrayLength(damage));
-        }
-
-        private static int getArrayLength(int damage) {
-            return 1 << (32 - Integer.numberOfLeadingZeros(damage));
-        }
-
-        @Override
-        public ItemIdentifier get(int damage) {
-            return holder.get(damage);
-        }
-
-        @Override
-        public void set(int damage, ItemIdentifier ident) {
-            holder.set(damage, ident);
-        }
-
-        @Override
-        public void ensureCapacity(int damage) {
-            if (holder.length() <= damage) {
-                AtomicReferenceArray<ItemIdentifier> newdamages = new AtomicReferenceArray<>(getArrayLength(damage));
-                for (int i = 0; i < holder.length(); i++) {
-                    newdamages.set(i, holder.get(i));
-                }
-                holder = newdamages;
-            }
         }
     }
 
@@ -171,8 +108,8 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
             0.5f,
             1);
 
-    // array of arrays for items with damage>0 and tag==null
-    private static final ConcurrentHashMap<Item, IDamagedIdentifierHolder> damageIdentifiers = new ConcurrentHashMap<>(
+    // maps of damage -> ItemIdentifier for items with damage>0 and tag==null, unused identifiers are released
+    private static final ConcurrentHashMap<Item, Map<Integer, ItemIdentifier>> damageIdentifiers = new ConcurrentHashMap<>(
             4096,
             0.5f,
             1);
@@ -239,26 +176,31 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
                 return proposal;
             }
         }
+
         // again no locking, we can end up removing or overwriting ItemIdentifiers concurrently added by another thread,
         // but that doesn't affect anything.
-        IDamagedIdentifierHolder damages = ItemIdentifier.damageIdentifiers.get(item);
-        if (damages == null) {
-            if (item.getMaxDamage() < 32767) {
-                damages = new ArrayDamagedItentifierHolder(damage);
-            } else {
-                damages = new MapDamagedItentifierHolder();
-            }
-            ItemIdentifier.damageIdentifiers.put(item, damages);
-        } else {
-            damages.ensureCapacity(damage);
-        }
+        Map<Integer, ItemIdentifier> damages = ItemIdentifier.damageIdentifiers
+                .computeIfAbsent(item, k -> new MapMaker().concurrencyLevel(1).weakValues().makeMap());
         ItemIdentifier ret = damages.get(damage);
         if (ret != null) {
             return ret;
         }
         ret = new ItemIdentifier(item, damage, null, 0);
-        damages.set(damage, ret);
+        damages.put(damage, ret);
         return ret;
+    }
+
+    /**
+     * Must be called with the write lock held.
+     */
+    private static void removeCollectedIdentifiers() {
+        IDReference ref;
+        while ((ref = (IDReference) ItemIdentifier.keyRefQueue.poll()) != null) {
+            // The key may already belong to a newer identifier, which then uses the same unique id
+            if (ItemIdentifier.keyRefMap.remove(ref.key, ref)) {
+                ItemIdentifier.tagIDsets.get(ref.key.item).clear(ref.uniqueID);
+            }
+        }
     }
 
     private static ItemIdentifier getOrCreateTag(Item item, int damage, FinalNBTTagCompound tag) {
@@ -274,6 +216,7 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
         }
         ItemIdentifier.keyRefRlock.unlock();
         ItemIdentifier.keyRefWlock.lock();
+        ItemIdentifier.removeCollectedIdentifiers();
         r = ItemIdentifier.keyRefMap.get(k);
         if (r != null) {
             ItemIdentifier ret = r.get();
@@ -306,6 +249,9 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
 
     private static ItemIdentifier get(Item item, int itemUndamagableDamage, NBTTagCompound tag,
             ItemIdentifier proposal) {
+        if (item == null) {
+            throw new IllegalArgumentException("Item is missing");
+        }
         if (itemUndamagableDamage < 0) {
             throw new IllegalArgumentException("Item Damage out of range");
         }

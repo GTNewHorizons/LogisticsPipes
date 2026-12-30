@@ -2,11 +2,12 @@ package logisticspipes.network.packets.modules;
 
 import net.minecraft.entity.player.EntityPlayer;
 
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.Integer2CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.utils.QuickSortChestMarkerStorage;
 
-public class QuickSortState extends Integer2CoordinatesPacket {
+public class QuickSortState extends Integer2CoordinatesPacket implements ClientboundPacket {
 
     public QuickSortState(int id) {
         super(id);

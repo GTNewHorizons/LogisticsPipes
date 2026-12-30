@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.routing.ExitRoute;
@@ -15,7 +16,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class RoutingUpdateDebugCanidateList extends ModernPacket {
+public class RoutingUpdateDebugCanidateList extends ModernPacket implements ClientboundPacket {
 
     @Getter
     @Setter

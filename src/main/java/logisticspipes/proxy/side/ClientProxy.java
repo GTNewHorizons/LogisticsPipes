@@ -76,6 +76,7 @@ import logisticspipes.renderer.newpipe.GLRenderListHandler;
 import logisticspipes.request.resources.IResource;
 import logisticspipes.textures.Textures;
 import logisticspipes.utils.FluidIdentifier;
+import logisticspipes.utils.PlayerAccess;
 import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
 import logisticspipes.utils.gui.SubGuiScreen;
 import logisticspipes.utils.item.ItemIdentifier;
@@ -188,7 +189,8 @@ public class ClientProxy implements IProxy {
 
     @Override
     public LogisticsTileGenericPipe getPipeInDimensionAt(int dimension, int x, int y, int z, EntityPlayer player) {
-        return ClientProxy.getPipe(DimensionManager.getWorld(dimension), x, y, z);
+        LogisticsTileGenericPipe pipe = ClientProxy.getPipe(DimensionManager.getWorld(dimension), x, y, z);
+        return PlayerAccess.canOrder(player, pipe) ? pipe : null;
     }
 
     // BuildCraft method

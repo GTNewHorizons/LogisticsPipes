@@ -114,6 +114,7 @@ import logisticspipes.utils.CacheHolder.CacheTypes;
 import logisticspipes.utils.DelayedGeneric;
 import logisticspipes.utils.FluidIdentifier;
 import logisticspipes.utils.ISimpleInventoryEventHandler;
+import logisticspipes.utils.PlayerAccess;
 import logisticspipes.utils.PlayerCollectionList;
 import logisticspipes.utils.SidedInventoryMinecraftAdapter;
 import logisticspipes.utils.SinkReply;
@@ -1292,7 +1293,7 @@ public class ModuleCrafter extends LogisticsGuiModule implements ICraftItems, IH
                 found = (tile.tile instanceof IInventory);
             }
 
-            if (found) {
+            if (found && PlayerAccess.canActivate(player, tile.tile)) {
                 Block block = getWorld().getBlock(tile.tile.xCoord, tile.tile.yCoord, tile.tile.zCoord);
                 if (block != null) {
                     if (block.onBlockActivated(

@@ -1,6 +1,8 @@
 package logisticspipes.network.packets.orderer;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 
 import logisticspipes.LogisticsPipes;
 import logisticspipes.network.abstractpackets.ItemPacket;
@@ -9,6 +11,7 @@ import logisticspipes.pipes.PipeBlockRequestTable;
 import logisticspipes.pipes.PipeItemsRequestLogisticsMk2;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.proxy.MainProxy;
+import logisticspipes.utils.PlayerAccess;
 
 public class DiscContent extends ItemPacket {
 
@@ -24,7 +27,7 @@ public class DiscContent extends ItemPacket {
     @Override
     public void processPacket(EntityPlayer player) {
         final LogisticsTileGenericPipe tile = this.getPipe(player.worldObj);
-        if (tile == null) {
+        if (tile == null || (MainProxy.isServer(player.worldObj) && !PlayerAccess.canOrder(player, tile))) {
             return;
         }
         if (tile.pipe instanceof PipeItemsRequestLogisticsMk2) {
@@ -33,8 +36,7 @@ public class DiscContent extends ItemPacket {
                         && ((PipeItemsRequestLogisticsMk2) tile.pipe).getDisk().getItem()
                                 .equals(LogisticsPipes.LogisticsItemDisk)) {
                     if (getStack() != null && getStack().getItem().equals(LogisticsPipes.LogisticsItemDisk)) {
-                        ((PipeItemsRequestLogisticsMk2) tile.pipe).getDisk()
-                                .setTagCompound(getStack().getTagCompound());
+                        copyDiskContent(((PipeItemsRequestLogisticsMk2) tile.pipe).getDisk());
                     }
                 }
             } else {
@@ -47,12 +49,25 @@ public class DiscContent extends ItemPacket {
                         && ((PipeBlockRequestTable) tile.pipe).diskInv.getStackInSlot(0).getItem()
                                 .equals(LogisticsPipes.LogisticsItemDisk)) {
                     if (getStack() != null && getStack().getItem().equals(LogisticsPipes.LogisticsItemDisk)) {
-                        ((PipeBlockRequestTable) tile.pipe).diskInv.getStackInSlot(0)
-                                .setTagCompound(getStack().getTagCompound());
+                        copyDiskContent(((PipeBlockRequestTable) tile.pipe).diskInv.getStackInSlot(0));
                     }
                 }
             } else {
                 ((PipeBlockRequestTable) tile.pipe).diskInv.setInventorySlotContents(0, getStack());
+            }
+        }
+    }
+
+    private void copyDiskContent(ItemStack disk) {
+        if (!getStack().hasTagCompound()) {
+            return;
+        }
+        if (!disk.hasTagCompound()) {
+            disk.setTagCompound(new NBTTagCompound());
+        }
+        for (String key : new String[] { "name", "macroList" }) {
+            if (getStack().getTagCompound().hasKey(key)) {
+                disk.getTagCompound().setTag(key, getStack().getTagCompound().getTag(key));
             }
         }
     }

@@ -9,6 +9,7 @@ import logisticspipes.network.IReadListObject;
 import logisticspipes.network.IWriteListObject;
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.debug.LogWindow;
 import logisticspipes.pipes.basic.debug.StatusEntry;
@@ -17,7 +18,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class UpdateStatusEntries extends ModernPacket {
+public class UpdateStatusEntries extends ModernPacket implements ClientboundPacket {
 
     @Getter
     @Setter

@@ -19,6 +19,7 @@ import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.proxy.interfaces.ICraftingRecipeProvider;
 import logisticspipes.utils.AdjacentTile;
+import logisticspipes.utils.PlayerAccess;
 import logisticspipes.utils.WorldUtil;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,6 +38,9 @@ public class SlotFinderOpenGuiPacket extends ModuleCoordinatesPacket {
 
     @Override
     public void processPacket(EntityPlayer player) {
+        if (this.getPipe(player.worldObj) == null) {
+            return;
+        }
         // hack to avoid wrenching blocks
         int savedEquipped = player.inventory.currentItem;
         boolean foundSlot = false;
@@ -82,7 +86,7 @@ public class SlotFinderOpenGuiPacket extends ModuleCoordinatesPacket {
                 found = (tile.tile instanceof IInventory);
             }
 
-            if (found) {
+            if (found && PlayerAccess.canActivate(player, tile.tile)) {
                 Block block = player.worldObj.getBlock(tile.tile.xCoord, tile.tile.yCoord, tile.tile.zCoord);
                 if (SimpleServiceLocator.enderStorageProxy.isEnderChestBlock(block)) {
                     SimpleServiceLocator.enderStorageProxy.openEnderChest(

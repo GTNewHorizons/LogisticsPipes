@@ -3,10 +3,8 @@ package logisticspipes;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -43,7 +41,6 @@ import logisticspipes.network.PacketHandler;
 import logisticspipes.network.packets.PlayerConfigToClientPacket;
 import logisticspipes.network.packets.chassis.ChestGuiClosed;
 import logisticspipes.network.packets.chassis.ChestGuiOpened;
-import logisticspipes.network.packets.gui.GuiReopenPacket;
 import logisticspipes.pipes.PipeLogisticsChassi;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
@@ -56,9 +53,6 @@ import logisticspipes.utils.PlayerCollectionList;
 import logisticspipes.utils.PlayerIdentifier;
 import logisticspipes.utils.QuickSortChestMarkerStorage;
 import logisticspipes.utils.WorldUtil;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
 
 public class LogisticsEventListener {
 
@@ -224,47 +218,9 @@ public class LogisticsEventListener {
         MainProxy.uuidToPlayerMap.remove(event.player.getUniqueID());
     }
 
-    @AllArgsConstructor
-    private static class GuiEntry {
-
-        @Getter
-        private final int xCoord;
-
-        @Getter
-        private final int yCoord;
-
-        @Getter
-        private final int zCoord;
-
-        @Getter
-        private final int guiID;
-
-        @Getter
-        @Setter
-        private boolean isActive;
-    }
-
-    @Getter(lazy = true)
-    private static final Queue<GuiEntry> guiPos = new LinkedList<>();
-
-    // Handle GuiRepoen
     @SubscribeEvent
     @SideOnly(Side.CLIENT)
     public void onGuiOpen(GuiOpenEvent event) {
-        if (!LogisticsEventListener.getGuiPos().isEmpty()) {
-            GuiEntry part = LogisticsEventListener.getGuiPos().peek();
-            if (event.gui == null) {
-                if (part.isActive()) {
-                    part = LogisticsEventListener.getGuiPos().poll();
-                    MainProxy.sendPacketToServer(
-                            PacketHandler.getPacket(GuiReopenPacket.class).setGuiID(part.getGuiID())
-                                    .setPosX(part.getXCoord()).setPosY(part.getYCoord()).setPosZ(part.getZCoord()));
-                    LogisticsGuiOverrenderer.getInstance().setOverlaySlotActive(false);
-                }
-            } else {
-                part.setActive(true);
-            }
-        }
         if (event.gui == null) {
             LogisticsGuiOverrenderer.getInstance().setOverlaySlotActive(false);
         }
@@ -275,11 +231,6 @@ public class LogisticsEventListener {
             QuickSortChestMarkerStorage.getInstance().disable();
             MainProxy.sendPacketToServer(PacketHandler.getPacket(ChestGuiClosed.class));
         }
-    }
-
-    @SideOnly(Side.CLIENT)
-    public static void addGuiToReopen(int xCoord, int yCoord, int zCoord, int guiID) {
-        LogisticsEventListener.getGuiPos().add(new GuiEntry(xCoord, yCoord, zCoord, guiID, false));
     }
 
     @SubscribeEvent

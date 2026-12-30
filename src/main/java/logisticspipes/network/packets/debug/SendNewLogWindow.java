@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.debug.LogWindow;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class SendNewLogWindow extends ModernPacket {
+public class SendNewLogWindow extends ModernPacket implements ClientboundPacket {
 
     @Getter
     @Setter
