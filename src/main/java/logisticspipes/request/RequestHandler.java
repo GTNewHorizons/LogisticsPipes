@@ -1,14 +1,7 @@
 package logisticspipes.request;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.TreeSet;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -94,36 +87,56 @@ public class RequestHandler {
                 player);
     }
 
+    public enum DisplayStackType {
+
+        Craftable,
+        Normal;
+
+        public static DisplayStackType fromByte(byte b) {
+            return b == 0 ? Normal : Craftable;
+        }
+
+        public byte toByte() {
+            return (byte) (this == Normal ? 0 : 1);
+        }
+    }
+
     public static void refresh(EntityPlayer player, CoreRoutedPipe pipe, DisplayOptions option) {
-        Map<ItemIdentifier, Integer> _availableItems;
-        LinkedList<ItemIdentifier> _craftableItems;
+        Map<ItemIdentifier, Integer> availableItems = SimpleServiceLocator.logisticsManager
+                .getAvailableItems(pipe.getRouter().getIRoutersByCost());
+
+        LinkedList<ItemIdentifier> craftableItems = SimpleServiceLocator.logisticsManager
+                .getCraftableItems(pipe.getRouter().getIRoutersByCost());
+
+        TreeSet<ItemIdentifierStack> allItems = new TreeSet<>();
+        HashMap<ItemIdentifier, DisplayStackType> typeMap = new HashMap<>();
+
+        for (ItemIdentifier craftableItem : craftableItems) {
+            typeMap.put(craftableItem, DisplayStackType.Craftable);
+        }
 
         if (option == DisplayOptions.SupplyOnly || option == DisplayOptions.Both) {
-            _availableItems = SimpleServiceLocator.logisticsManager
-                    .getAvailableItems(pipe.getRouter().getIRoutersByCost());
-        } else {
-            _availableItems = new HashMap<>();
-        }
-        if (option == DisplayOptions.CraftOnly || option == DisplayOptions.Both) {
-            _craftableItems = SimpleServiceLocator.logisticsManager
-                    .getCraftableItems(pipe.getRouter().getIRoutersByCost());
-        } else {
-            _craftableItems = new LinkedList<>();
-        }
-        TreeSet<ItemIdentifierStack> _allItems = new TreeSet<>();
-
-        for (Entry<ItemIdentifier, Integer> item : _availableItems.entrySet()) {
-            ItemIdentifierStack newStack = item.getKey().makeStack(item.getValue());
-            _allItems.add(newStack);
-        }
-
-        for (ItemIdentifier item : _craftableItems) {
-            if (_availableItems.containsKey(item)) {
-                continue;
+            for (Entry<ItemIdentifier, Integer> item : availableItems.entrySet()) {
+                typeMap.putIfAbsent(item.getKey(), DisplayStackType.Normal);
+                allItems.add(item.getKey().makeStack(item.getValue()));
             }
-            _allItems.add(item.makeStack(0));
         }
-        MainProxy.sendPacketToPlayer(PacketHandler.getPacket(OrdererContent.class).setIdentSet(_allItems), player);
+
+        if (option != DisplayOptions.SupplyOnly) {
+            for (ItemIdentifier item : craftableItems) {
+                if (option == DisplayOptions.Both && availableItems.containsKey(item)) {
+                    continue;
+                }
+
+                int availableCount = availableItems.getOrDefault(item, 0);
+                allItems.add(item.makeStack(availableCount));
+            }
+        }
+
+        var packet = PacketHandler.getPacket(OrdererContent.class);
+        packet.setIdentSet(allItems);
+        packet.setTypeMap(typeMap);
+        MainProxy.sendPacketToPlayer(packet, player);
     }
 
     public static void requestList(final EntityPlayer player, final List<ItemIdentifierStack> list,

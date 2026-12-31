@@ -27,6 +27,7 @@ import logisticspipes.network.PacketHandler;
 import logisticspipes.network.packets.orderer.RequestComponentPacket;
 import logisticspipes.network.packets.orderer.RequestSubmitPacket;
 import logisticspipes.proxy.MainProxy;
+import logisticspipes.request.RequestHandler;
 import logisticspipes.request.resources.IResource;
 import logisticspipes.utils.Color;
 import logisticspipes.utils.gui.DummyContainer;
@@ -75,8 +76,10 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
 
     public abstract void refreshItems();
 
-    public void handlePacket(Collection<ItemIdentifierStack> allItems) {
+    public void handlePacket(Collection<ItemIdentifierStack> allItems,
+            Map<ItemIdentifier, RequestHandler.DisplayStackType> typeMap) {
         itemDisplay.setItemList(allItems);
+        itemDisplay.setTypeMap(typeMap);
     }
 
     @Override
@@ -215,7 +218,7 @@ public abstract class GuiOrderer extends LogisticsBaseGuiScreen implements IItem
 
     @Override
     public void handleMouseInputSub() {
-        itemDisplay.handleMouse();
+        itemDisplay.handleScroll();
         super.handleMouseInputSub();
     }
 

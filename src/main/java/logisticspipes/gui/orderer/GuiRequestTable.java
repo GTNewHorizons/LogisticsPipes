@@ -26,6 +26,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
+import cpw.mods.fml.common.Loader;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.config.Configs;
 import logisticspipes.gui.popup.GuiDiskPopup;
@@ -44,6 +45,8 @@ import logisticspipes.network.packets.orderer.RequestSubmitListPacket;
 import logisticspipes.network.packets.orderer.RequestSubmitPacket;
 import logisticspipes.pipes.PipeBlockRequestTable;
 import logisticspipes.proxy.MainProxy;
+import logisticspipes.proxy.SimpleServiceLocator;
+import logisticspipes.request.RequestHandler;
 import logisticspipes.request.resources.IResource;
 import logisticspipes.routing.order.IOrderInfoProvider;
 import logisticspipes.routing.order.LinkedLogisticsOrderList;
@@ -184,10 +187,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         Macrobutton.enabled = false;
 
         (sycleButtons[0] = addButton(
-                new SmallGuiButton(21, guiLeft + 124, guiTop + 30, 15, 10, "/\\"))).visible = false;
+            new SmallGuiButton(21, guiLeft + 124, guiTop + 30, 15, 10, "/\\"))).visible = false;
         (sycleButtons[1] = addButton(
-                new SmallGuiButton(22, guiLeft + 124, guiTop + 42, 15, 10, "\\/"))).visible = false;
-		// @formatter:on
+            new SmallGuiButton(22, guiLeft + 124, guiTop + 42, 15, 10, "\\/"))).visible = false;
+        // @formatter:on
 
         if (search == null) {
             search = new GuiSearchBar("search");
@@ -206,6 +209,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
                     ySize - 100,
                     AMOUNT_CHANGE_MODE,
                     true);
+            itemDisplay.onDoubleClick = this::onDoubleClick;
         }
         itemDisplay.reposition(guiLeft + 205, guiTop + 18, 200, ySize - 100);
 
@@ -225,6 +229,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
             }
             Macrobutton.visible = false;
         }
+    }
+
+    private void onDoubleClick(ItemIdentifierStack itemIdentifierStack) {
+        this.submitRequest(itemIdentifierStack.getItem().makeStack(itemDisplay.getRequestCount()));
     }
 
     @Override
@@ -541,11 +549,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
     @Override
     protected void actionPerformed(GuiButton guibutton) {
         if (guibutton.id == 0 && itemDisplay.getSelectedItem() != null) {
-            MainProxy.sendPacketToServer(
-                    PacketHandler.getPacket(RequestSubmitPacket.class).setDimension(dimension)
-                            .setStack(itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount()))
-                            .setTilePos(_table.container));
-            refreshItems();
+            this.submitRequest();
         } else if (guibutton.id == 1) {
             itemDisplay.nextPage();
         } else if (guibutton.id == 2) {
@@ -683,8 +687,10 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         return 64;
     }
 
-    public void handlePacket(Collection<ItemIdentifierStack> allItems) {
+    public void handlePacket(Collection<ItemIdentifierStack> allItems,
+            Map<ItemIdentifier, RequestHandler.DisplayStackType> typeMap) {
         itemDisplay.setItemList(allItems);
+        itemDisplay.setTypeMap(typeMap);
     }
 
     @Override
@@ -708,6 +714,11 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         if (search.isEmpty()) {
             return true;
         }
+
+        if (Loader.isModLoaded("NotEnoughItems") && SimpleServiceLocator.neiProxy.existsSearchField()) {
+            return SimpleServiceLocator.neiProxy.testSearchFilter(item.makeNormalStack(1));
+        }
+
         if (item.tag != null && "IC2".equals(item.getModName())
                 && "itemFluidCell".equals(item.item.getUnlocalizedName())) {
             if (item.tag.hasKey("Fluid")) {
@@ -743,6 +754,26 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         return false;
     }
 
+    private void submitRequest() {
+        submitRequest(null);
+    }
+
+    private void submitRequest(ItemIdentifierStack stack) {
+        if (stack == null && itemDisplay.getSelectedItem() == null) {
+            return;
+        }
+
+        if (stack == null) {
+            stack = itemDisplay.getSelectedItem().getItem().makeStack(itemDisplay.getRequestCount());
+        }
+
+        MainProxy.sendPacketToServer(
+                PacketHandler.getPacket(RequestSubmitPacket.class).setDimension(dimension).setStack(stack)
+                        .setTilePos(_table.container));
+
+        refreshItems();
+    }
+
     private boolean isSearched(String value, String search) {
         boolean flag = true;
         for (String s : search.split(" ")) {
@@ -766,7 +797,7 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
     @Override
     public void handleMouseInputSub() {
         if (showRequest) {
-            itemDisplay.handleMouse();
+            itemDisplay.handleScroll();
         }
         super.handleMouseInputSub();
     }
@@ -791,20 +822,51 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen
         control.setSubGui(new GuiRequestPopup(_entityPlayer, "Components: ", used, "Missing: ", missing));
     }
 
+    private static char getNumberFromKey(int key) {
+        return switch (key) {
+            case Keyboard.KEY_0, Keyboard.KEY_NUMPAD0 -> '0';
+            case Keyboard.KEY_1, Keyboard.KEY_NUMPAD1 -> '1';
+            case Keyboard.KEY_2, Keyboard.KEY_NUMPAD2 -> '2';
+            case Keyboard.KEY_3, Keyboard.KEY_NUMPAD3 -> '3';
+            case Keyboard.KEY_4, Keyboard.KEY_NUMPAD4 -> '4';
+            case Keyboard.KEY_5, Keyboard.KEY_NUMPAD5 -> '5';
+            case Keyboard.KEY_6, Keyboard.KEY_NUMPAD6 -> '6';
+            case Keyboard.KEY_7, Keyboard.KEY_NUMPAD7 -> '7';
+            case Keyboard.KEY_8, Keyboard.KEY_NUMPAD8 -> '8';
+            case Keyboard.KEY_9, Keyboard.KEY_NUMPAD9 -> '9';
+            default -> '\0';
+        };
+    }
+
+    @Override
+    public boolean isSearching() {
+        return this.search.focused();
+    }
+
     @Override
     protected void keyTyped(char c, int i) {
-        if (i == 30 && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && !search.isFocused()) { // Ctrl-a
+        if (i == Keyboard.KEY_A && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && !search.isFocused()) { // Ctrl-a
             itemDisplay.setMaxAmount();
-        } else if (i == 32 && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) { // Ctrl-d
+        } else if (i == Keyboard.KEY_D && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) { // Ctrl-d
             itemDisplay.resetAmount();
-        } else if (i == 201) { // PgUp
+        } else if (getNumberFromKey(i) != '\0' && itemDisplay.getSelectedItem() != null && !search.isFocused()) {
+            itemDisplay.handleNum(getNumberFromKey(i));
+        } else if ((i == Keyboard.KEY_RETURN || i == Keyboard.KEY_NUMPADENTER) && !search.isFocused()) {
+            submitRequest();
+        } else if (i == Keyboard.KEY_NEXT) { // PgDn
             itemDisplay.prevPage();
-        } else if (i == 209) { // PgDn
+        } else if (i == Keyboard.KEY_PRIOR) { // PgUp
             itemDisplay.nextPage();
+        } else if (i == Keyboard.KEY_F && Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+            search.setFocus(true);
         } else {
             // Track everything except Escape when in search bar
-            if (i == 1 || !search.handleKey(c, i)) {
+            if (i == Keyboard.KEY_ESCAPE || !search.handleKey(c, i)) {
                 super.keyTyped(c, i);
+            } else {
+                if (Loader.isModLoaded("NotEnoughItems") && Configs.SYNC_NEI) {
+                    SimpleServiceLocator.neiProxy.setSearchText(search.text());
+                }
             }
         }
     }
