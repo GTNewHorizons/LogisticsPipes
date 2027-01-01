@@ -3,10 +3,11 @@ package logisticspipes.network.packets.block;
 import net.minecraft.entity.player.EntityPlayer;
 
 import logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.IntegerCoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 
-public class PowerJunctionLevel extends IntegerCoordinatesPacket {
+public class PowerJunctionLevel extends IntegerCoordinatesPacket implements ClientboundPacket {
 
     public PowerJunctionLevel(int id) {
         super(id);

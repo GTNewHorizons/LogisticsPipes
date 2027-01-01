@@ -7,6 +7,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.Integer2CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
@@ -19,7 +20,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class ItemAmountSignUpdatePacket extends Integer2CoordinatesPacket {
+public class ItemAmountSignUpdatePacket extends Integer2CoordinatesPacket implements ClientboundPacket {
 
     @Getter
     @Setter

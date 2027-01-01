@@ -28,6 +28,7 @@ import io.netty.handler.codec.MessageToMessageCodec;
 import io.netty.util.AttributeKey;
 import logisticspipes.LPConstants;
 import logisticspipes.LogisticsPipes;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.exception.DelayPacketException;
 import logisticspipes.proxy.MainProxy;
@@ -169,7 +170,17 @@ public class PacketHandler extends MessageToMessageCodec<FMLProxyPacket, ModernP
         PacketHandler.onPacketData(packet, player);
     }
 
+    /**
+     * @return false if the packet was sent in the wrong direction and must not be processed
+     */
+    static boolean isValidDirection(ModernPacket packet, EntityPlayer player) {
+        return !(packet instanceof ClientboundPacket) || MainProxy.isClient(player.worldObj);
+    }
+
     private static void onPacketData(ModernPacket packet, final EntityPlayer player) {
+        if (!isValidDirection(packet, player)) {
+            return;
+        }
         try {
             packet.processPacket(player);
             if (LPConstants.DEBUG) {

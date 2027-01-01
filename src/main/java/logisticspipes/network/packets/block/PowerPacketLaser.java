@@ -7,6 +7,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import logisticspipes.network.LPDataInputStream;
 import logisticspipes.network.LPDataOutputStream;
+import logisticspipes.network.abstractpackets.ClientboundPacket;
 import logisticspipes.network.abstractpackets.CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
@@ -15,7 +16,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
-public class PowerPacketLaser extends CoordinatesPacket {
+public class PowerPacketLaser extends CoordinatesPacket implements ClientboundPacket {
 
     public PowerPacketLaser(int id) {
         super(id);
