@@ -26,6 +26,13 @@ public interface IPipeInformationProvider {
 
     boolean isRouterInitialized();
 
+    /**
+     * @return whether the pipe is ready to be given items
+     */
+    default boolean isReadyForItems() {
+        return isRouterInitialized();
+    }
+
     boolean isRoutingPipe();
 
     CoreRoutedPipe getRoutingPipe();

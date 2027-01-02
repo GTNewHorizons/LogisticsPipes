@@ -167,11 +167,6 @@ public abstract class LogisticsModule implements ISaveState, ILPCCTypeHolder {
         return getClass().getSimpleName() + "@" + "(" + getX() + ", " + getY() + ", " + getZ() + ")";
     }
 
-    /**
-     * typically used when the neighboring block changes
-     */
-    public void clearCache() {}
-
     @Override
     public void setCCType(Object type) {
         ccType = type;
